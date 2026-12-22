@@ -4,6 +4,9 @@ The scripts and the interface of IT Toolkit are under the MIT licence in the LIC
 The software below is included in the interface and stays under its own licence, not under
 that file. This list is generated from the packages in the build.
 
+The files in app/ui-src/src/bits also stay under their own licence (React Bits, below)
+and not under the MIT licence of this repository.
+
 ==============================================================================
 @fontsource/ibm-plex-mono 5.3.0
 Licence: OFL-1.1

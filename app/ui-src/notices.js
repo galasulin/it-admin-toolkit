@@ -45,7 +45,7 @@ export default function notices(root, out) {
       const bits = join(root, 'src/bits/LICENSE.md');
       if (!existsSync(bits)) this.error('src/bits/LICENSE.md is missing');
       parts.push(`${line}\nReact Bits (components in app/ui-src/src/bits, adapted)\nLicence: MIT + Commons Clause\n${line}\n\n${read(bits)}`);
-      writeFileSync(out, `THIRD-PARTY NOTICES\n\nThe scripts and the interface of IT Toolkit are under the MIT licence in the LICENSE file.\nThe software below is included in the interface and stays under its own licence, not under\nthat file. This list is generated from the packages in the build.\n\n${parts.join('\n\n')}\n`);
+      writeFileSync(out, `THIRD-PARTY NOTICES\n\nThe scripts and the interface of IT Toolkit are under the MIT licence in the LICENSE file.\nThe software below is included in the interface and stays under its own licence, not under\nthat file. This list is generated from the packages in the build.\n\nThe files in app/ui-src/src/bits also stay under their own licence (React Bits, below)\nand not under the MIT licence of this repository.\n\n${parts.join('\n\n')}\n`);
       // The minifier drops the notices from the code, and they have to stay with it.
       for (const c of Object.values(bundle)) if (c.type === 'chunk' && c.isEntry) c.code = `/*!\nThird-party software in this file: see THIRD-PARTY-NOTICES.txt\n\n${gsap}\n*/\n${c.code}`;
     }

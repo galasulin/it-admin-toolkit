@@ -352,7 +352,7 @@ PowerShell 5.1 · Windows 10 / 11 / Server · SQL Server ‏(T-SQL, System.Data.
 
 ## רישיון
 
-‏MIT, בקובץ [`LICENSE`](LICENSE). הספריות והגופנים שבתוך הממשק נשארים ברישיון שלהם, והוא מופיע ב-[`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+‏MIT, בקובץ [`LICENSE`](LICENSE). הספריות והגופנים שבתוך הממשק נשארים ברישיון שלהם, והוא מופיע ב-[`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). הקבצים ב-`app/ui-src/src/bits` ‏(React Bits) נשארים תחת [הרישיון שלהם](app/ui-src/src/bits/LICENSE.md), ולא תחת רישיון ה-MIT של הריפו.
 
 </div>
 

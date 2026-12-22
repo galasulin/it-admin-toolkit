@@ -338,7 +338,7 @@ Everything environment-specific was removed before publishing: server and comput
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). The bundled UI libraries and fonts keep their own licences, listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+MIT, see [`LICENSE`](LICENSE). The bundled UI libraries and fonts keep their own licences, listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). The files in `app/ui-src/src/bits` (React Bits) stay under [their own licence](app/ui-src/src/bits/LICENSE.md), not under this repo's MIT licence.
 
 ---
 
