@@ -1,7 +1,7 @@
 ﻿# התקנה, שדרוג והסרה בתיקיות זמניות (בלי הרשאות מנהל). ההתקנה המלאה, עם הרשאות ורישום, נבדקת ב-GitHub Actions.
 BeforeAll {
     $App = Split-Path -Parent $PSScriptRoot
-    $Tmp = Join-Path $env:TEMP ('tk-inst-' + [guid]::NewGuid().ToString('N'))
+    $Tmp = Join-Path ([IO.Path]::GetFullPath($env:TEMP)) ('tk-inst-' + [guid]::NewGuid().ToString('N'))
     $Dest = Join-Path $Tmp 'Program'; $Data = Join-Path $Tmp 'Data'
     New-Item -ItemType Directory $Tmp | Out-Null
     function Invoke-Script([string]$file, [string[]]$a) {
