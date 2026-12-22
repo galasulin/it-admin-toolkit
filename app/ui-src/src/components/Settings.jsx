@@ -120,7 +120,7 @@ export default function Settings({ boot, onSaved, onHome, toast }) {
       <h2 id="s1">{T('הארגון', 'Organisation')}</h2>
       <div className="params">
         {field('OrgName', T('שם שיופיע בראש המסך', 'Name shown at the top of the screen'), f.OrgName, v => upd('OrgName', v), { ltr: false })}
-        {field('DomainController', T('בקר דומיין', 'Domain controller'), f.DomainController, v => upd('DomainController', v), { ph: 'DC01', hint: T('לכלים של משתמשים ו-AD. אפשר להשאיר ריק.', 'For the user and AD tools. You can leave it empty.') })}
+        {field('DomainController', T('בקר דומיין', 'Domain controller'), f.DomainController, v => upd('DomainController', v), { ph: 'DC-EXAMPLE', hint: T('לכלים של משתמשים ו-AD. אפשר להשאיר ריק.', 'For the user and AD tools. You can leave it empty.') })}
       </div>
     </section>,
     <section className="panel form" key="srv" aria-labelledby="s2">

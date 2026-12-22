@@ -13,7 +13,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'git ls-files failed' }
     foreach ($f in $files) {
         $to = switch -Regex ($f) {
-            '^app/(ui-src|tests|qa)/' { $null; break }
+            '^app/(ui-src|tests|qa)/|/\.gitignore$' { $null; break }
             '^app/(.+)$' { $Matches[1]; break }
             '^(ad|endpoint|m365|network|outlook|sql|windows-update)/' { "scripts/$f"; break }
             '^(LICENSE|CHANGELOG\.md|SECURITY\.md)$' { $f; break }
