@@ -1,4 +1,5 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 Import-Module ActiveDirectory -ErrorAction Stop
 $sam = "$($P.User)".Trim()
 $u = Get-ADUser -Identity $sam -Properties DisplayName -ErrorAction Stop
@@ -11,4 +12,4 @@ $newPw = -join $chars
 Set-ADAccountPassword -Identity $sam -Reset -NewPassword (ConvertTo-SecureString $newPw -AsPlainText -Force) -ErrorAction Stop
 Set-ADUser -Identity $sam -ChangePasswordAtLogon $true -ErrorAction Stop
 Unlock-ADAccount -Identity $sam -ErrorAction SilentlyContinue
-[pscustomobject]@{ 'משתמש' = "$sam ($($u.DisplayName))"; 'מצב' = 'בוצע'; 'סיסמה זמנית' = $newPw; 'פרטים' = 'המשתמש יחויב להחליף בכניסה הבאה. הסיסמה לא נשמרת בלוג.' }
+[pscustomobject]@{ (T 'משתמש' 'User') = "$sam ($($u.DisplayName))"; Status = 'done'; (T '*סיסמה זמנית' '*Temporary password') = $newPw; (T 'פרטים' 'Details') = (T 'המשתמש יחויב להחליף בכניסה הבאה. הסיסמה לא נשמרת בלוג.' 'The user must change it at next sign-in. The password is not written to the log.') }

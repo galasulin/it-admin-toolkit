@@ -1,4 +1,5 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 $grpName = (New-Object System.Security.Principal.SecurityIdentifier 'S-1-5-32-544').Translate([System.Security.Principal.NTAccount]).Value.Split('\')[-1]
 $members = @()
 try {
@@ -13,8 +14,8 @@ try {
     }
 }
 foreach ($m in $members) {
-    $st = 'לבדוק'
-    if ($m.SID -match '-500$' -or $m.N -match '\\(Domain Admins|מנהלי תחום)$' -or $m.SID -match '-512$') { $st = 'תקין' }
-    if ($m.N -match '^S-1-') { $st = 'אזהרה' }
-    [pscustomobject]@{ 'חבר' = $m.N; 'סוג' = $m.T; 'מקור' = $m.S; 'מצב' = $st; 'הערה' = $(if ($st -eq 'לבדוק') { 'האם הוא באמת צריך הרשאות מנהל?' } elseif ($st -eq 'אזהרה') { 'SID יתום (חשבון שנמחק)' } else { '' }) }
+    $st = 'check'
+    if ($m.SID -match '-500$' -or $m.N -match '\\(Domain Admins|מנהלי תחום)$' -or $m.SID -match '-512$') { $st = 'ok' }
+    if ($m.N -match '^S-1-') { $st = 'warn' }
+    [pscustomobject]@{ (T 'חבר' 'Member') = $m.N; (T 'סוג' 'Type') = $m.T; (T 'מקור' 'Source') = $m.S; Status = $st; (T 'הערה' 'Note') = $(if ($st -eq 'check') { (T 'האם הוא באמת צריך הרשאות מנהל?' 'Does this account really need admin rights?') } elseif ($st -eq 'warn') { (T 'SID יתום (חשבון שנמחק)' 'Orphaned SID (deleted account)') } else { '' }) }
 }

@@ -1,21 +1,22 @@
 ﻿param([hashtable]$P = @{})
-function Emit($n, $st, $d) { [pscustomobject]@{ 'שלב' = $n; 'מצב' = $st; 'פרטים' = "$d" } }
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
+function Emit($n, $st, $d) { [pscustomobject]@{ (T 'שלב' 'Step') = $n; Status = $st; (T 'פרטים' 'Details') = "$d" } }
 $t = Get-Date
 $p1 = Start-Process dism.exe -ArgumentList '/Online /Cleanup-Image /RestoreHealth /NoRestart' -Wait -PassThru -WindowStyle Hidden
 $m1 = [int]((Get-Date) - $t).TotalMinutes
-if ($p1.ExitCode -eq 0) { Emit 'DISM RestoreHealth' 'הצליח' "$m1 דקות" } else { Emit 'DISM RestoreHealth' 'נכשל' "קוד $($p1.ExitCode) · לוג: C:\Windows\Logs\DISM\dism.log" }
+if ($p1.ExitCode -eq 0) { Emit 'DISM RestoreHealth' 'done' (T "$m1 דקות" "$m1 minutes") } else { Emit 'DISM RestoreHealth' 'failed' (T "קוד $($p1.ExitCode) · לוג: C:\Windows\Logs\DISM\dism.log" "Exit code $($p1.ExitCode) · log: C:\Windows\Logs\DISM\dism.log") }
 $t = Get-Date
 $p2 = Start-Process sfc.exe -ArgumentList '/scannow' -Wait -PassThru -WindowStyle Hidden
 $m2 = [int]((Get-Date) - $t).TotalMinutes
 $cbs = "$env:SystemRoot\Logs\CBS\CBS.log"
-$summary = ''
+$summary = ''; $cannot = $false
 try {
     $tail = Get-Content $cbs -Tail 4000 -ErrorAction Stop | Where-Object { $_ -match '\[SR\]' }
-    if ($tail -match 'Repairing corrupted file|Repaired file') { $summary = 'נמצאו ותוקנו קבצים פגומים' }
-    elseif ($tail -match 'Cannot repair') { $summary = 'נמצאו קבצים שלא ניתן לתקן' }
-    else { $summary = 'לא נמצאו בעיות' }
-} catch {}
-$st = 'הצליח'; if ($p2.ExitCode -ne 0) { $st = 'אזהרה' }
-if ($summary -match 'שלא ניתן') { $st = 'נכשל' }
-Emit 'SFC /scannow' $st "$m2 דקות · $summary · קוד $($p2.ExitCode)"
-Emit 'המלצה' '' 'אם תוקנו קבצים, מומלץ לאתחל את המחשב.'
+    if ($tail -match 'Repairing corrupted file|Repaired file') { $summary = (T 'נמצאו ותוקנו קבצים פגומים' 'Damaged files were found and repaired') }
+    elseif ($tail -match 'Cannot repair') { $cannot = $true; $summary = (T 'נמצאו קבצים שלא ניתן לתקן' 'Some files could not be repaired') }
+    else { $summary = (T 'לא נמצאו בעיות' 'No problems found') }
+} catch { $summary = (T "לא ניתן לקרוא את CBS.log: $($_.Exception.Message)" "CBS.log could not be read: $($_.Exception.Message)") }
+$st = 'done'; if ($p2.ExitCode -ne 0) { $st = 'warn' }
+if ($cannot) { $st = 'failed' }
+Emit 'SFC /scannow' $st (T "$m2 דקות · $summary · קוד $($p2.ExitCode)" "$m2 minutes · $summary · exit code $($p2.ExitCode)")
+Emit (T 'המלצה' 'Recommendation') '' (T 'אם תוקנו קבצים, מומלץ לאתחל את המחשב.' 'If files were repaired, restart the computer.')

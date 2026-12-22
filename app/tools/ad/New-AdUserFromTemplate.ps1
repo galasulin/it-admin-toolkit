@@ -1,8 +1,9 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 Import-Module ActiveDirectory -ErrorAction Stop
 $first = "$($P.First)".Trim(); $last = "$($P.Last)".Trim(); $sam = "$($P.Sam)".Trim(); $tpl = "$($P.Template)".Trim()
-if (-not ($first -and $sam -and $tpl)) { throw 'חסרים פרטים: שם פרטי, שם משתמש ומשתמש תבנית' }
-if (Get-ADUser -Filter "SamAccountName -eq '$($sam -replace "'", "''")'" -ErrorAction SilentlyContinue) { throw "כבר קיים משתמש בשם $sam" }
+if (-not ($first -and $sam -and $tpl)) { throw (T 'חסרים פרטים: שם פרטי, שם משתמש ומשתמש תבנית' 'Missing details: first name, user name and template user') }
+if (Get-ADUser -Filter "SamAccountName -eq '$($sam -replace "'", "''")'" -ErrorAction SilentlyContinue) { throw (T "כבר קיים משתמש בשם $sam" "A user named $sam already exists") }
 $t = Get-ADUser -Identity $tpl -Properties MemberOf, Department, Company, Office, StreetAddress, City, Title -ErrorAction Stop
 $ou = ($t.DistinguishedName -split ',', 2)[1]
 $upnSuffix = ($t.UserPrincipalName -split '@')[1]
@@ -20,11 +21,11 @@ $args2 = @{
 if ($last) { $args2.Surname = $last }
 foreach ($f in 'Department', 'Company', 'Office', 'StreetAddress', 'City', 'Title') { if ($t.$f) { $args2[$f] = $t.$f } }
 New-ADUser @args2 -ErrorAction Stop
-[pscustomobject]@{ 'פריט' = 'משתמש חדש'; 'ערך' = "$sam · $name"; 'מצב' = 'בוצע' }
-[pscustomobject]@{ 'פריט' = 'מיקום (OU)'; 'ערך' = $ou; 'מצב' = '' }
-[pscustomobject]@{ 'פריט' = 'סיסמה זמנית'; 'ערך' = $newPw; 'מצב' = 'חובה להחליף בכניסה הראשונה' }
+[pscustomobject]@{ (T 'פריט' 'Item') = (T 'משתמש חדש' 'New user'); (T 'ערך' 'Value') = "$sam · $name"; Status = 'done' }
+[pscustomobject]@{ (T 'פריט' 'Item') = (T 'מיקום (OU)' 'Location (OU)'); (T 'ערך' 'Value') = $ou; Status = '' }
+[pscustomobject]@{ (T 'פריט' 'Item') = (T 'סיסמה זמנית' 'Temporary password'); (T 'ערך' 'Value') = (T 'חובה להחליף בכניסה הראשונה' 'Must be changed at first sign-in'); Status = 'done'; (T '*סיסמה זמנית' '*Temporary password') = $newPw }
 foreach ($g in @($t.MemberOf)) {
-    try { Add-ADGroupMember -Identity $g -Members $sam -ErrorAction Stop; [pscustomobject]@{ 'פריט' = 'נוסף לקבוצה'; 'ערך' = (($g -split ',')[0] -replace '^CN='); 'מצב' = 'בוצע' } }
-    catch { [pscustomobject]@{ 'פריט' = 'נוסף לקבוצה'; 'ערך' = (($g -split ',')[0] -replace '^CN='); 'מצב' = "נכשל: $($_.Exception.Message)" } }
+    try { Add-ADGroupMember -Identity $g -Members $sam -ErrorAction Stop; [pscustomobject]@{ (T 'פריט' 'Item') = (T 'נוסף לקבוצה' 'Added to group'); (T 'ערך' 'Value') = (($g -split ',')[0] -replace '^CN='); Status = 'done' } }
+    catch { [pscustomobject]@{ (T 'פריט' 'Item') = (T 'נוסף לקבוצה' 'Added to group'); (T 'ערך' 'Value') = (($g -split ',')[0] -replace '^CN='); Status = 'failed'; (T 'פרטים' 'Details') = $_.Exception.Message } }
 }
-[pscustomobject]@{ 'פריט' = 'לא לשכוח'; 'ערך' = 'רישיון M365 (אחרי סנכרון AD Connect) · משתמש במערכות החיצוניות · שלוחה במרכזייה'; 'מצב' = 'לבדוק' }
+[pscustomobject]@{ (T 'פריט' 'Item') = (T 'לא לשכוח' 'Do not forget'); (T 'ערך' 'Value') = (T 'רישיון M365 (אחרי סנכרון AD Connect) · משתמש במערכות החיצוניות · שלוחה במרכזייה' 'M365 license (after AD Connect sync) · accounts in external systems · phone extension'); Status = 'check' }

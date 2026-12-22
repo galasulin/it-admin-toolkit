@@ -1,101 +1,201 @@
 {
   "categories": [
-    "תחנות עבודה – אבחון",
-    "תחנות עבודה – תיקונים",
-    "הקמה ושדרוגים",
-    "מדפסות",
-    "שרתים",
-    "משתמשים ו-AD",
-    "Office 365",
-    "אבטחה",
-    "רגיש – מוצג רק על המסך",
-    "רשת",
-    "דוחות"
+    {
+      "id": "ws",
+      "he": "תחנות עבודה – אבחון",
+      "en": "Workstations – diagnostics"
+    },
+    {
+      "id": "fix",
+      "he": "תחנות עבודה – תיקונים",
+      "en": "Workstations – fixes"
+    },
+    {
+      "id": "setup",
+      "he": "הקמה ושדרוגים",
+      "en": "Setup and upgrades"
+    },
+    {
+      "id": "printers",
+      "he": "מדפסות",
+      "en": "Printers"
+    },
+    {
+      "id": "servers",
+      "he": "שרתים",
+      "en": "Servers"
+    },
+    {
+      "id": "ad",
+      "he": "משתמשים ו-AD",
+      "en": "Users and AD"
+    },
+    {
+      "id": "m365",
+      "he": "Office 365",
+      "en": "Office 365"
+    },
+    {
+      "id": "security",
+      "he": "אבטחה",
+      "en": "Security"
+    },
+    {
+      "id": "sensitive",
+      "he": "רגיש – מוצג רק על המסך",
+      "en": "Sensitive – shown on screen only"
+    },
+    {
+      "id": "network",
+      "he": "רשת",
+      "en": "Network"
+    },
+    {
+      "id": "reports",
+      "he": "דוחות",
+      "en": "Reports"
+    }
   ],
   "tools": [
     {
       "id": "ws-sysinfo",
-      "category": "תחנות עבודה – אבחון",
-      "title": "מידע מערכת",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-SysInfo.ps1",
-      "desc": "מערכת הפעלה וגרסה מדויקת, דגם, מספר סריאלי, מעבד, זיכרון, דומיין, משתמש מחובר וזמן פעילות מאז ההפעלה האחרונה."
+      "title": {
+        "he": "מידע מערכת",
+        "en": "System information"
+      },
+      "desc": {
+        "he": "מערכת הפעלה וגרסה מדויקת, דגם, מספר סריאלי, מעבד, זיכרון, דומיין, משתמש מחובר וזמן פעילות מאז ההפעלה האחרונה.",
+        "en": "Exact Windows version, model, serial number, processor, memory, domain, signed-in user and uptime since the last start."
+      }
     },
     {
       "id": "ws-disk",
-      "category": "תחנות עבודה – אבחון",
-      "title": "מצב דיסקים",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-DiskStatus.ps1",
-      "desc": "מקום פנוי בכל כונן, עם אזהרה מתחת ל-20% ומצב קריטי מתחת ל-10%, ומצב הבריאות של הדיסקים הפיזיים (SMART)."
+      "title": {
+        "he": "מצב דיסקים",
+        "en": "Disk status"
+      },
+      "desc": {
+        "he": "מקום פנוי בכל כונן, עם אזהרה מתחת ל-20% ומצב קריטי מתחת ל-10%, ומצב הבריאות של הדיסקים הפיזיים (SMART).",
+        "en": "Free space on every drive, with a warning below 20% and a critical status below 10%, plus the health of the physical disks (SMART)."
+      }
     },
     {
       "id": "ws-pending-reboot",
-      "category": "תחנות עבודה – אבחון",
-      "title": "ממתין לאתחול?",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-PendingReboot.ps1",
-      "desc": "בודק את כל המקומות שבהם Windows מסמן שנדרש אתחול: עדכונים, התקנות, שינוי שם מחשב וקבצים שממתינים להחלפה."
+      "title": {
+        "he": "ממתין לאתחול?",
+        "en": "Pending restart?"
+      },
+      "desc": {
+        "he": "בודק את כל המקומות שבהם Windows מסמן שנדרש אתחול: עדכונים, התקנות, שינוי שם מחשב וקבצים שממתינים להחלפה.",
+        "en": "Checks every place where Windows marks that a restart is needed: updates, installs, a computer rename and files waiting to be replaced."
+      }
     },
     {
       "id": "ws-events",
-      "category": "תחנות עבודה – אבחון",
-      "title": "שגיאות אחרונות ביומן",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-RecentErrors.ps1",
-      "desc": "שגיאות ואירועים קריטיים מהיומנים System ו-Application, מקובצים לפי מקור וממוינים לפי כמות, כדי לראות מה חוזר על עצמו.",
+      "title": {
+        "he": "שגיאות אחרונות ביומן",
+        "en": "Recent errors in the event log"
+      },
+      "desc": {
+        "he": "שגיאות ואירועים קריטיים מהיומנים System ו-Application, מקובצים לפי מקור וממוינים לפי כמות, כדי לראות מה חוזר על עצמו.",
+        "en": "Errors and critical events from the System and Application logs, grouped by source and sorted by count, to show what keeps coming back."
+      },
       "params": [
         {
           "name": "Days",
-          "label": "כמה ימים אחורה?",
+          "label": {
+            "he": "כמה ימים אחורה?",
+            "en": "How many days back?"
+          },
           "default": "1",
-          "required": true
+          "required": true,
+          "type": "number",
+          "ltr": true
         }
       ]
     },
     {
       "id": "ws-bsod",
-      "category": "תחנות עבודה – אבחון",
-      "title": "היסטוריית מסכים כחולים",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-BsodHistory.ps1",
-      "desc": "קריסות (BugCheck), כיבויים לא תקינים (Kernel-Power 41) וקבצי Minidump ב-90 הימים האחרונים."
+      "title": {
+        "he": "היסטוריית מסכים כחולים",
+        "en": "Blue screen history"
+      },
+      "desc": {
+        "he": "קריסות (BugCheck), כיבויים לא תקינים (Kernel-Power 41) וקבצי Minidump ב-90 הימים האחרונים.",
+        "en": "Crashes (BugCheck), unexpected shutdowns (Kernel-Power 41) and Minidump files from the last 90 days."
+      }
     },
     {
       "id": "ws-devices",
-      "category": "תחנות עבודה – אבחון",
-      "title": "התקנים עם תקלה",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-ProblemDevices.ps1",
-      "desc": "התקנים עם סימן קריאה במנהל ההתקנים: דרייבר חסר, התקן שלא עולה או התקן מושבת."
+      "title": {
+        "he": "התקנים עם תקלה",
+        "en": "Devices with a problem"
+      },
+      "desc": {
+        "he": "התקנים עם סימן קריאה במנהל ההתקנים: דרייבר חסר, התקן שלא עולה או התקן מושבת.",
+        "en": "Devices with an exclamation mark in Device Manager: missing driver, device that does not start, or disabled device."
+      }
     },
     {
       "id": "ws-startup",
-      "category": "תחנות עבודה – אבחון",
-      "title": "תוכניות בהפעלה",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-StartupItems.ps1",
-      "desc": "כל מה שעולה עם המחשב, כולל Run ותיקיית Startup. טוב לבדיקת מחשב איטי."
+      "title": {
+        "he": "תוכניות בהפעלה",
+        "en": "Startup programs"
+      },
+      "desc": {
+        "he": "כל מה שעולה עם המחשב, כולל Run ותיקיית Startup. טוב לבדיקת מחשב איטי.",
+        "en": "Everything that starts with the computer, including Run and the Startup folder. Useful for checking a slow computer."
+      }
     },
     {
       "id": "ws-installed",
-      "category": "תחנות עבודה – אבחון",
-      "title": "תוכנות מותקנות",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-InstalledSoftware.ps1",
-      "desc": "רשימת תוכנות עם גרסה, יצרן ותאריך התקנה. אפשר לסנן לפי שם.",
+      "title": {
+        "he": "תוכנות מותקנות",
+        "en": "Installed software"
+      },
+      "desc": {
+        "he": "רשימת תוכנות עם גרסה, יצרן ותאריך התקנה. אפשר לסנן לפי שם.",
+        "en": "List of applications with version, publisher and install date. Can be filtered by name."
+      },
       "params": [
         {
           "name": "Filter",
-          "label": "סינון לפי שם (להשאיר ריק לכל הרשימה)",
+          "label": {
+            "he": "סינון לפי שם (להשאיר ריק לכל הרשימה)",
+            "en": "Filter by name (leave empty for the full list)"
+          },
           "default": "",
           "required": false
         }
@@ -103,285 +203,501 @@
     },
     {
       "id": "ws-users",
-      "category": "תחנות עבודה – אבחון",
-      "title": "מי מחובר עכשיו",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-LoggedOnUsers.ps1",
-      "desc": "משתמשים מחוברים וסשנים מנותקים, כולל ID. שימושי במיוחד בשרת Terminal."
+      "title": {
+        "he": "מי מחובר עכשיו",
+        "en": "Who is signed in"
+      },
+      "desc": {
+        "he": "משתמשים מחוברים וסשנים מנותקים, כולל ID. שימושי במיוחד בשרת Terminal.",
+        "en": "Signed-in users and disconnected sessions, including the ID. Especially useful on a Terminal server."
+      }
     },
     {
       "id": "ws-pst",
-      "category": "תחנות עבודה – אבחון",
-      "title": "קבצי PST/OST גדולים",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Find-OutlookDataFiles.ps1",
-      "desc": "מוצא קבצי Outlook בכל הפרופילים. מעל 20GB Outlook נהיה איטי, ומעל 50GB הוא עלול להיתקע."
+      "title": {
+        "he": "קבצי PST/OST גדולים",
+        "en": "Large PST/OST files"
+      },
+      "desc": {
+        "he": "מוצא קבצי Outlook בכל הפרופילים. מעל 20GB Outlook נהיה איטי, ומעל 50GB הוא עלול להיתקע.",
+        "en": "Finds Outlook files in every profile. Above 20GB Outlook gets slow, and above 50GB it may stop working."
+      }
     },
     {
       "id": "ws-battery",
-      "category": "תחנות עבודה – אבחון",
-      "title": "בריאות סוללה",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-BatteryHealth.ps1",
-      "desc": "קיבולת מקורית מול קיבולת היום ומספר מחזורי טעינה. מתחת ל-70% כדאי להחליף."
+      "title": {
+        "he": "בריאות סוללה",
+        "en": "Battery health"
+      },
+      "desc": {
+        "he": "קיבולת מקורית מול קיבולת היום ומספר מחזורי טעינה. מתחת ל-70% כדאי להחליף.",
+        "en": "Design capacity against the capacity today, and the number of charge cycles. Below 70% it is worth replacing."
+      }
     },
     {
       "id": "ws-win11",
-      "category": "תחנות עבודה – אבחון",
-      "title": "כשירות ל-Windows 11",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Test-Win11Ready.ps1",
-      "desc": "בודק TPM 2.0, Secure Boot, UEFI, זיכרון ודיסק. את המעבד צריך לאמת מול רשימת Microsoft, והכלי מציג את הדגם."
+      "title": {
+        "he": "כשירות ל-Windows 11",
+        "en": "Windows 11 readiness"
+      },
+      "desc": {
+        "he": "בודק TPM 2.0, Secure Boot, UEFI, זיכרון ודיסק. את המעבד צריך לאמת מול רשימת Microsoft, והכלי מציג את הדגם.",
+        "en": "Checks TPM 2.0, Secure Boot, UEFI, memory and disk. The processor must be verified in the Microsoft list, and the tool shows the model."
+      }
     },
     {
       "id": "ws-wu-status",
-      "category": "תחנות עבודה – אבחון",
-      "title": "מצב Windows Update",
+      "category": "ws",
       "risk": "read",
       "runOn": "target",
       "file": "workstation\\Get-WindowsUpdateStatus.ps1",
-      "desc": "מתי הותקן העדכון האחרון, מצב השירותים, האם יש WSUS או מדיניות, וכמה עדכונים ממתינים. החיפוש עשוי לקחת כמה דקות."
+      "title": {
+        "he": "מצב Windows Update",
+        "en": "Windows Update status"
+      },
+      "desc": {
+        "he": "מתי הותקן העדכון האחרון, מצב השירותים, האם יש WSUS או מדיניות, וכמה עדכונים ממתינים. החיפוש עשוי לקחת כמה דקות.",
+        "en": "When the last update was installed, the state of the services, whether there is WSUS or a policy, and how many updates are waiting. The search can take a few minutes."
+      }
     },
     {
       "id": "fix-dns",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "ניקוי DNS ורישום מחדש",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Repair-Dns.ps1",
-      "desc": "מנקה את זיכרון ה-DNS של המחשב ורושם אותו מחדש בשרת ה-DNS. לא מנתק את הרשת.",
-      "actions": "1. ניקוי DNS Cache\n2. ipconfig /registerdns"
+      "title": {
+        "he": "ניקוי DNS ורישום מחדש",
+        "en": "Flush and re-register DNS"
+      },
+      "desc": {
+        "he": "מנקה את זיכרון ה-DNS של המחשב ורושם אותו מחדש בשרת ה-DNS. לא מנתק את הרשת.",
+        "en": "Clears the DNS cache of the computer and registers it again on the DNS server. The network stays connected."
+      },
+      "actions": {
+        "he": "1. ניקוי DNS Cache\n2. ipconfig /registerdns",
+        "en": "1. Clear the DNS cache\n2. ipconfig /registerdns"
+      }
     },
     {
       "id": "fix-wu-reset",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "איפוס רכיבי Windows Update",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Reset-WindowsUpdate.ps1",
-      "desc": "התיקון הקלאסי כשעדכונים נתקעים או נכשלים (למשל 0x80070003). התיקיות לא נמחקות, רק משנים להן שם.",
-      "actions": "1. עצירת השירותים wuauserv, bits, cryptsvc, msiserver\n2. שינוי שם SoftwareDistribution ו-catroot2 לשם עם תאריך (לא נמחק)\n3. הפעלת השירותים מחדש"
+      "title": {
+        "he": "איפוס רכיבי Windows Update",
+        "en": "Reset Windows Update components"
+      },
+      "desc": {
+        "he": "התיקון הקלאסי כשעדכונים נתקעים או נכשלים (למשל 0x80070003). התיקיות לא נמחקות, רק משנים להן שם.",
+        "en": "The classic fix for updates that hang or fail (such as 0x80070003). The folders are renamed, not deleted."
+      },
+      "actions": {
+        "he": "1. עצירת השירותים wuauserv, bits, cryptsvc, msiserver\n2. שינוי שם SoftwareDistribution ו-catroot2 לשם עם תאריך (לא נמחק)\n3. הפעלת השירותים מחדש",
+        "en": "1. Stop the services wuauserv, bits, cryptsvc, msiserver\n2. Rename SoftwareDistribution and catroot2 with a date (not deleted)\n3. Start the services again"
+      }
     },
     {
       "id": "fix-sfc",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "תיקון קבצי מערכת (DISM + SFC)",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Repair-SystemFiles.ps1",
-      "desc": "מריץ DISM RestoreHealth ואחריו SFC. לוקח 15 עד 40 דקות, ולא צריך לסגור את החלון בינתיים.",
-      "actions": "1. DISM /Online /Cleanup-Image /RestoreHealth\n2. sfc /scannow\nייתכן שיידרש אתחול אחרי התיקון."
+      "title": {
+        "he": "תיקון קבצי מערכת (DISM + SFC)",
+        "en": "Repair system files (DISM + SFC)"
+      },
+      "desc": {
+        "he": "מריץ DISM RestoreHealth ואחריו SFC. לוקח 15 עד 40 דקות, ולא צריך לסגור את החלון בינתיים.",
+        "en": "Runs DISM RestoreHealth and then SFC. Takes 15 to 40 minutes, and the window can stay open meanwhile."
+      },
+      "actions": {
+        "he": "1. DISM /Online /Cleanup-Image /RestoreHealth\n2. sfc /scannow\nייתכן שיידרש אתחול אחרי התיקון.",
+        "en": "1. DISM /Online /Cleanup-Image /RestoreHealth\n2. sfc /scannow\nA restart may be needed after the repair."
+      }
     },
     {
       "id": "fix-temp",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "ניקוי קבצים זמניים",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Clear-TempFiles.ps1",
-      "desc": "מוחק קבצים זמניים שלא שונו X ימים: Windows Temp, Temp של משתמשים, Cache של דפדפנים, קבצי קריסה והורדות ישנות של Windows Update. לא נוגע במסמכים ובהורדות.",
-      "actions": "1. מחיקה של קבצים זמניים ישנים בלבד (לא שונו X ימים)\n2. קבצים נעולים מדולגים\nזו פעולת מחיקה. הקבצים לא חוזרים, אבל הם זמניים.",
+      "title": {
+        "he": "ניקוי קבצים זמניים",
+        "en": "Clean temporary files"
+      },
+      "desc": {
+        "he": "מוחק קבצים זמניים שלא שונו X ימים: Windows Temp, Temp של משתמשים, Cache של דפדפנים, קבצי קריסה והורדות ישנות של Windows Update. לא נוגע במסמכים ובהורדות.",
+        "en": "Deletes temporary files that were not changed for X days: Windows Temp, user Temp, browser cache, crash files and old Windows Update downloads. Documents and Downloads are not touched."
+      },
+      "actions": {
+        "he": "1. מחיקה של קבצים זמניים ישנים בלבד (לא שונו X ימים)\n2. קבצים נעולים מדולגים\nזו פעולת מחיקה. הקבצים לא חוזרים, אבל הם זמניים.",
+        "en": "1. Delete old temporary files only (not changed for X days)\n2. Locked files are skipped\nThis deletes files. They cannot be restored, but they are temporary."
+      },
       "params": [
         {
           "name": "Days",
-          "label": "למחוק קבצים זמניים שלא שונו כמה ימים?",
+          "label": {
+            "he": "למחוק קבצים זמניים שלא שונו כמה ימים?",
+            "en": "Delete temporary files not changed for how many days?"
+          },
           "default": "7",
-          "required": true
+          "required": true,
+          "type": "number",
+          "ltr": true
         }
       ]
     },
     {
       "id": "fix-teams",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "איפוס Cache של Teams",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Reset-TeamsCache.ps1",
-      "desc": "הפתרון הקבוע ל-Teams שלא נטען, לא מסתנכרן או מציג מסך לבן. מטפל ב-Teams הקלאסי ובחדש. התיקיות מקבלות שם חדש ולא נמחקות.",
-      "actions": "1. שינוי שם לתיקיות ה-Cache של Teams (לא מחיקה)\n2. מדלג על משתמש ש-Teams פתוח אצלו",
+      "title": {
+        "he": "איפוס Cache של Teams",
+        "en": "Reset the Teams cache"
+      },
+      "desc": {
+        "he": "הפתרון הקבוע ל-Teams שלא נטען, לא מסתנכרן או מציג מסך לבן. מטפל ב-Teams הקלאסי ובחדש. התיקיות מקבלות שם חדש ולא נמחקות.",
+        "en": "The usual fix when Teams does not load, does not sync or shows a white screen. Handles classic and new Teams. The folders are renamed, not deleted."
+      },
+      "actions": {
+        "he": "1. שינוי שם לתיקיות ה-Cache של Teams (לא מחיקה)\n2. מדלג על משתמש ש-Teams פתוח אצלו",
+        "en": "1. Rename the Teams cache folders (not deleted)\n2. Skips a user who has Teams open"
+      },
       "params": [
         {
           "name": "User",
-          "label": "שם תיקיית המשתמש ב-C:\\Users (ריק = כולם)",
+          "label": {
+            "he": "שם תיקיית המשתמש ב-C:\\Users (ריק = כולם)",
+            "en": "User folder name in C:\\Users (empty = everyone)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         }
       ]
     },
     {
       "id": "fix-rdp-clip",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "תיקון העתק-הדבק ב-RDP",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Repair-RdpClipboard.ps1",
-      "desc": "מאפשר העתקה בין המחשבים בחיבור מרחוק. מריצים על המחשב שמתחברים אליו. השירות לא מופעל מחדש, כדי לא לנתק משתמשים.",
-      "actions": "1. fDisableClip=0 ב-RDP-Tcp\n2. בדיקה אם יש GPO שחוסם\nהמשתמש צריך לבצע Sign Out מלא (לא רק Disconnect)."
+      "title": {
+        "he": "תיקון העתק-הדבק ב-RDP",
+        "en": "Fix copy and paste in RDP"
+      },
+      "desc": {
+        "he": "מאפשר העתקה בין המחשבים בחיבור מרחוק. מריצים על המחשב שמתחברים אליו. השירות לא מופעל מחדש, כדי לא לנתק משתמשים.",
+        "en": "Allows copying between computers in a remote session. Run it on the computer you connect to. The service is not restarted, so users stay connected."
+      },
+      "actions": {
+        "he": "1. fDisableClip=0 ב-RDP-Tcp\n2. בדיקה אם יש GPO שחוסם\nהמשתמש צריך לבצע Sign Out מלא (לא רק Disconnect).",
+        "en": "1. fDisableClip=0 in RDP-Tcp\n2. Check whether a GPO blocks it\nThe user must sign out fully (not only Disconnect)."
+      }
     },
     {
       "id": "fix-enable-rdp",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "הפעלת שולחן עבודה מרוחק",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Enable-RemoteDesktop.ps1",
-      "desc": "מפעיל RDP ופותח את כללי חומת האש. NLA (אימות לפני חיבור) נשאר פעיל, וזה המצב הבטוח.",
-      "actions": "1. fDenyTSConnections=0\n2. הפעלת קבוצת חוקי Remote Desktop בחומת האש\n3. NLA נשאר פעיל"
+      "title": {
+        "he": "הפעלת שולחן עבודה מרוחק",
+        "en": "Enable Remote Desktop"
+      },
+      "desc": {
+        "he": "מפעיל RDP ופותח את כללי חומת האש. NLA (אימות לפני חיבור) נשאר פעיל, וזה המצב הבטוח.",
+        "en": "Turns on RDP and opens the firewall rules. NLA (authentication before connecting) stays on, which is the safe setting."
+      },
+      "actions": {
+        "he": "1. fDenyTSConnections=0\n2. הפעלת קבוצת חוקי Remote Desktop בחומת האש\n3. NLA נשאר פעיל",
+        "en": "1. fDenyTSConnections=0\n2. Enable the Remote Desktop firewall rule group\n3. NLA stays on"
+      }
     },
     {
       "id": "fix-time",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "סנכרון שעון ואזור זמן",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Sync-Time.ps1",
-      "desc": "מסנכרן את השעון מול מקור הזמן (ה-DC בדומיין). שעון לא מסונכרן גורם לתקלות כניסה ב-Kerberos ובאתרים.",
-      "actions": "1. w32tm /resync /force\n2. אם בחרת: קביעת אזור זמן ישראל",
+      "title": {
+        "he": "סנכרון שעון ואזור זמן",
+        "en": "Sync clock and time zone"
+      },
+      "desc": {
+        "he": "מסנכרן את השעון מול מקור הזמן (ה-DC בדומיין). שעון לא מסונכרן גורם לתקלות כניסה ב-Kerberos ובאתרים.",
+        "en": "Syncs the clock with the time source (the DC in a domain). A clock that is off causes Kerberos and website sign-in problems."
+      },
+      "actions": {
+        "he": "1. w32tm /resync /force\n2. אם בחרת: קביעת אזור זמן ישראל",
+        "en": "1. w32tm /resync /force\n2. If chosen: set the time zone to Israel"
+      },
       "params": [
         {
           "name": "SetIsrael",
-          "label": "לקבוע אזור זמן ישראל אם הוא שונה? (כן/לא)",
-          "default": "כן",
-          "required": true
+          "label": {
+            "he": "לקבוע אזור זמן ישראל אם הוא שונה?",
+            "en": "Set the time zone to Israel if it is different?"
+          },
+          "default": "yes",
+          "required": true,
+          "type": "yesno"
         }
       ]
     },
     {
       "id": "fix-logoff",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "ניתוק סשן תקוע",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Disconnect-UserSession.ps1",
-      "desc": "מבצע Log off לסשן לפי ID (את ה-ID רואים ב\"מי מחובר עכשיו\"). פותר משתמש תקוע ב-RDP או בשרת Terminal.",
-      "actions": "1. logoff לסשן שבחרת\nקבצים שלא נשמרו אצל המשתמש יאבדו.",
+      "title": {
+        "he": "ניתוק סשן תקוע",
+        "en": "Sign out a stuck session"
+      },
+      "desc": {
+        "he": "מבצע Log off לסשן לפי ID (את ה-ID רואים ב\"מי מחובר עכשיו\"). פותר משתמש תקוע ב-RDP או בשרת Terminal.",
+        "en": "Signs out a session by ID (the ID is shown in \"Who is signed in\"). Solves a stuck user in RDP or on a Terminal server."
+      },
+      "actions": {
+        "he": "1. logoff לסשן שבחרת\nקבצים שלא נשמרו אצל המשתמש יאבדו.",
+        "en": "1. logoff for the session you chose\nAny files the user has not saved will be lost."
+      },
       "params": [
         {
           "name": "SessionId",
-          "label": "מספר הסשן (ID)",
+          "label": {
+            "he": "מספר הסשן (ID)",
+            "en": "Session number (ID)"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "type": "number",
+          "ltr": true
         }
       ]
     },
     {
       "id": "fix-restart",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "אתחול מתוזמן",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Restart-Scheduled.ps1",
-      "desc": "מאתחל את היעד בעוד X דקות. המשתמש מקבל הודעה על המסך. לביטול: להריץ שוב ולהקליד \"בטל\".",
-      "actions": "1. shutdown /r עם הודעה למשתמש\nכל עבודה שלא נשמרה אצל המשתמש תאבד.",
+      "title": {
+        "he": "אתחול מתוזמן",
+        "en": "Scheduled restart"
+      },
+      "desc": {
+        "he": "מאתחל את היעד בעוד X דקות. המשתמש מקבל הודעה על המסך. לביטול: להריץ שוב ולהקליד \"בטל\".",
+        "en": "Restarts the target in X minutes. The user sees a message on the screen. To cancel, run again and type \"cancel\"."
+      },
+      "actions": {
+        "he": "1. shutdown /r עם הודעה למשתמש\nכל עבודה שלא נשמרה אצל המשתמש תאבד.",
+        "en": "1. shutdown /r with a message to the user\nAny work the user has not saved will be lost."
+      },
       "params": [
         {
           "name": "Minutes",
-          "label": "בעוד כמה דקות? (או בטל)",
+          "label": {
+            "he": "בעוד כמה דקות? (או בטל)",
+            "en": "In how many minutes? (or cancel)"
+          },
           "default": "10",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "fix-restore-point",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "יצירת נקודת שחזור",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\New-RestorePoint.ps1",
-      "desc": "יוצר נקודת שחזור לפני שינוי גדול. עובד רק על Windows 10/11 ולא על שרתים. Windows מגביל ליצירה אחת ב-24 שעות.",
-      "actions": "1. Checkpoint-Computer"
+      "title": {
+        "he": "יצירת נקודת שחזור",
+        "en": "Create a restore point"
+      },
+      "desc": {
+        "he": "יוצר נקודת שחזור לפני שינוי גדול. עובד רק על Windows 10/11 ולא על שרתים. Windows מגביל ליצירה אחת ב-24 שעות.",
+        "en": "Creates a restore point before a big change. Works only on Windows 10/11 and not on servers. Windows allows one every 24 hours."
+      },
+      "actions": {
+        "he": "1. Checkpoint-Computer",
+        "en": "1. Checkpoint-Computer"
+      }
     },
     {
       "id": "fix-spooler",
-      "category": "תחנות עבודה – תיקונים",
-      "title": "תיקון מדפסות תקועות (Spooler)",
+      "category": "fix",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Repair-PrintSpooler.ps1",
-      "desc": "משחרר תור הדפסה תקוע. העבודות התקועות מועברות לתיקיית גיבוי ולא נמחקות.",
-      "actions": "1. עצירת שירות Spooler\n2. העברת קבצי התור ל-C:\\ProgramData\\IT-Toolkit\\spool-backup\n3. הפעלת Spooler מחדש\nכל עבודות ההדפסה שבתור יבוטלו."
+      "title": {
+        "he": "תיקון מדפסות תקועות (Spooler)",
+        "en": "Fix stuck printing (Spooler)"
+      },
+      "desc": {
+        "he": "משחרר תור הדפסה תקוע. העבודות התקועות מועברות לתיקיית גיבוי ולא נמחקות.",
+        "en": "Releases a stuck print queue. The stuck jobs are moved to a backup folder, not deleted."
+      },
+      "actions": {
+        "he": "1. עצירת שירות Spooler\n2. העברת קבצי התור ל-C:\\ProgramData\\IT-Toolkit\\spool-backup\n3. הפעלת Spooler מחדש\nכל עבודות ההדפסה שבתור יבוטלו.",
+        "en": "1. Stop the Spooler service\n2. Move the queue files to C:\\ProgramData\\IT-Toolkit\\spool-backup\n3. Start the Spooler again\nEvery print job in the queue is cancelled."
+      }
     },
     {
       "id": "setup-apps",
-      "category": "הקמה ושדרוגים",
-      "title": "התקנת תוכנות סטנדרטיות",
+      "category": "setup",
       "risk": "change",
       "runOn": "target",
       "file": "setup\\Install-StandardApps.ps1",
-      "desc": "מתקין דרך winget את רשימת StandardApps מ-config, או את מה שתקליד. רץ בשקט, בלי שאלות.",
-      "actions": "1. winget install לכל תוכנה ברשימה (scope machine)",
+      "title": {
+        "he": "התקנת תוכנות סטנדרטיות",
+        "en": "Install standard software"
+      },
+      "desc": {
+        "he": "מתקין דרך winget את רשימת StandardApps מההגדרות, או את מה שתקליד. רץ בשקט, בלי שאלות.",
+        "en": "Installs the StandardApps list from the settings through winget, or whatever you type. Runs silently, with no questions."
+      },
+      "actions": {
+        "he": "1. winget install לכל תוכנה ברשימה (scope machine)",
+        "en": "1. winget install for each application in the list (scope machine)"
+      },
       "params": [
         {
           "name": "Apps",
-          "label": "מזהי winget מופרדים בפסיק (ריק = הרשימה מ-config)",
+          "label": {
+            "he": "מזהי winget מופרדים בפסיק (ריק = הרשימה מההגדרות)",
+            "en": "winget IDs separated by commas (empty = the list from the settings)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         }
       ]
     },
     {
       "id": "setup-list-upd",
-      "category": "הקמה ושדרוגים",
-      "title": "תוכנות שיש להן עדכון",
+      "category": "setup",
       "risk": "read",
       "runOn": "target",
       "file": "setup\\Get-AvailableUpdates.ps1",
-      "desc": "רשימה של כל התוכנות שיש להן גרסה חדשה ב-winget. לא מעדכן כלום."
+      "title": {
+        "he": "תוכנות שיש להן עדכון",
+        "en": "Software with an update"
+      },
+      "desc": {
+        "he": "רשימה של כל התוכנות שיש להן גרסה חדשה ב-winget. לא מעדכן כלום.",
+        "en": "Lists every application that has a newer version in winget. Nothing is updated."
+      }
     },
     {
       "id": "setup-update-all",
-      "category": "הקמה ושדרוגים",
-      "title": "עדכון תוכנות",
+      "category": "setup",
       "risk": "change",
       "runOn": "target",
       "file": "setup\\Update-AllSoftware.ps1",
-      "desc": "מעדכן דרך winget את כל התוכנות, או רק את המזהים שתקליד. תוכנות פתוחות עלולות להיסגר.",
-      "actions": "1. winget upgrade (הכול או רשימה)\nתוכנות פתוחות אצל המשתמש עלולות להיסגר.",
+      "title": {
+        "he": "עדכון תוכנות",
+        "en": "Update software"
+      },
+      "desc": {
+        "he": "מעדכן דרך winget את כל התוכנות, או רק את המזהים שתקליד. תוכנות פתוחות עלולות להיסגר.",
+        "en": "Updates every application through winget, or only the IDs you type. Open applications may close."
+      },
+      "actions": {
+        "he": "1. winget upgrade (הכול או רשימה)\nתוכנות פתוחות אצל המשתמש עלולות להיסגר.",
+        "en": "1. winget upgrade (all or a list)\nApplications the user has open may close."
+      },
       "params": [
         {
           "name": "Ids",
-          "label": "מזהים מופרדים בפסיק (ריק = הכול)",
+          "label": {
+            "he": "מזהים מופרדים בפסיק (ריק = הכול)",
+            "en": "IDs separated by commas (empty = all)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         }
       ]
     },
     {
       "id": "setup-join",
-      "category": "הקמה ושדרוגים",
-      "title": "שינוי שם וצירוף לדומיין",
+      "category": "setup",
       "risk": "change",
       "runOn": "target",
       "file": "setup\\Join-ComputerToDomain.ps1",
-      "desc": "למחשב חדש: נותן שם לפי השיטה שלך ומצרף לדומיין (אפשר גם ל-OU מסוים). לא מאתחל לבד.",
-      "actions": "1. Rename-Computer / Add-Computer\n2. נדרש אתחול אחרי (לא אוטומטי)",
+      "title": {
+        "he": "שינוי שם וצירוף לדומיין",
+        "en": "Rename and join the domain"
+      },
+      "desc": {
+        "he": "למחשב חדש: נותן שם לפי השיטה שלך ומצרף לדומיין (אפשר גם ל-OU מסוים). לא מאתחל לבד.",
+        "en": "For a new computer: sets the name you choose and joins it to the domain (a specific OU is optional). It does not restart by itself."
+      },
+      "actions": {
+        "he": "1. Rename-Computer / Add-Computer\n2. נדרש אתחול אחרי (לא אוטומטי)",
+        "en": "1. Rename-Computer / Add-Computer\n2. A restart is needed afterwards (not automatic)"
+      },
       "params": [
         {
           "name": "NewName",
-          "label": "שם מחשב חדש (ריק = להשאיר)",
+          "label": {
+            "he": "שם מחשב חדש (ריק = להשאיר)",
+            "en": "New computer name (empty = keep)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         },
         {
           "name": "Domain",
-          "label": "דומיין לצירוף (ריק = רק שינוי שם)",
+          "label": {
+            "he": "דומיין לצירוף (ריק = רק שינוי שם)",
+            "en": "Domain to join (empty = rename only)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         },
         {
           "name": "OU",
-          "label": "OU (DistinguishedName, ריק = ברירת מחדל)",
+          "label": {
+            "he": "OU (DistinguishedName, ריק = ברירת מחדל)",
+            "en": "OU (DistinguishedName, empty = default)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         },
         {
           "name": "DomainCred",
-          "label": "משתמש עם הרשאה לצרף מחשבים לדומיין",
+          "label": {
+            "he": "משתמש עם הרשאה לצרף מחשבים לדומיין",
+            "en": "A user allowed to join computers to the domain"
+          },
           "default": "",
           "required": true,
           "type": "credential"
@@ -390,542 +706,898 @@
     },
     {
       "id": "setup-winupgrade",
-      "category": "הקמה ושדרוגים",
-      "title": "שדרוג Windows (22H2 / 11)",
+      "category": "setup",
       "risk": "change",
       "runOn": "target",
       "file": "setup\\Start-WindowsUpgrade.ps1",
-      "desc": "מוריד את כלי השדרוג הרשמי של Microsoft, מוודא שהוא חתום, ומריץ אותו ברקע. הקבצים והתוכנות נשמרים. לוקח 1-2 שעות, והמחשב יאותחל לבד בסוף.",
-      "actions": "1. בדיקת מקום פנוי (20GB לפחות)\n2. הורדה מ-Microsoft ובדיקת חתימה\n3. שדרוג ברקע כ-SYSTEM\nהמחשב יאותחל אוטומטית בסוף השדרוג. לתאם עם המשתמש!",
+      "title": {
+        "he": "שדרוג Windows (22H2 / 11)",
+        "en": "Upgrade Windows (22H2 / 11)"
+      },
+      "desc": {
+        "he": "מוריד את כלי השדרוג הרשמי של Microsoft, מוודא שהוא חתום, ומריץ אותו ברקע. הקבצים והתוכנות נשמרים. לוקח 1-2 שעות, והמחשב יאותחל לבד בסוף.",
+        "en": "Downloads the official Microsoft upgrade tool, checks that it is signed, and runs it in the background. Files and applications are kept. Takes 1-2 hours, and the computer restarts by itself at the end."
+      },
+      "actions": {
+        "he": "1. בדיקת מקום פנוי (20GB לפחות)\n2. הורדה מ-Microsoft ובדיקת חתימה\n3. שדרוג ברקע כ-SYSTEM\nהמחשב יאותחל אוטומטית בסוף השדרוג. לתאם עם המשתמש!",
+        "en": "1. Check free space (at least 20GB)\n2. Download from Microsoft and verify the signature\n3. Upgrade in the background as SYSTEM\nThe computer restarts automatically at the end. Coordinate with the user!"
+      },
       "params": [
         {
           "name": "Target",
-          "label": "לאיזו גרסה? 10 = Windows 10 22H2 · 11 = Windows 11",
+          "label": {
+            "he": "לאיזו גרסה? 10 = Windows 10 22H2 · 11 = Windows 11",
+            "en": "Which version? 10 = Windows 10 22H2 · 11 = Windows 11"
+          },
           "default": "10",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "prn-status",
-      "category": "מדפסות",
-      "title": "מצב מדפסות ותורים",
+      "category": "printers",
       "risk": "read",
       "runOn": "target",
       "file": "printers\\Get-PrinterStatus.ps1",
-      "desc": "כל המדפסות ביעד: פורט, דרייבר, Offline, תקלות נייר וטונר, וכמה עבודות בתור."
+      "title": {
+        "he": "מצב מדפסות ותורים",
+        "en": "Printers and queues"
+      },
+      "desc": {
+        "he": "כל המדפסות ביעד: פורט, דרייבר, Offline, תקלות נייר וטונר, וכמה עבודות בתור.",
+        "en": "Every printer on the target: port, driver, Offline, paper and toner problems, and the number of queued jobs."
+      }
     },
     {
       "id": "prn-spooler",
-      "category": "מדפסות",
-      "title": "תיקון מדפסות תקועות (Spooler)",
+      "category": "printers",
       "risk": "change",
       "runOn": "target",
       "file": "fixes\\Repair-PrintSpooler.ps1",
-      "desc": "משחרר תור הדפסה תקוע. העבודות התקועות מועברות לתיקיית גיבוי ולא נמחקות.",
-      "actions": "1. עצירת שירות Spooler\n2. העברת קבצי התור ל-C:\\ProgramData\\IT-Toolkit\\spool-backup\n3. הפעלת Spooler מחדש\nכל עבודות ההדפסה שבתור יבוטלו."
+      "title": {
+        "he": "תיקון מדפסות תקועות (Spooler)",
+        "en": "Fix stuck printing (Spooler)"
+      },
+      "desc": {
+        "he": "משחרר תור הדפסה תקוע. העבודות התקועות מועברות לתיקיית גיבוי ולא נמחקות.",
+        "en": "Releases a stuck print queue. The stuck jobs are moved to a backup folder, not deleted."
+      },
+      "actions": {
+        "he": "1. עצירת שירות Spooler\n2. העברת קבצי התור ל-C:\\ProgramData\\IT-Toolkit\\spool-backup\n3. הפעלת Spooler מחדש\nכל עבודות ההדפסה שבתור יבוטלו.",
+        "en": "1. Stop the Spooler service\n2. Move the queue files to C:\\ProgramData\\IT-Toolkit\\spool-backup\n3. Start the Spooler again\nEvery print job in the queue is cancelled."
+      }
     },
     {
       "id": "prn-add",
-      "category": "מדפסות",
-      "title": "הוספת מדפסת רשת לכל המשתמשים",
+      "category": "printers",
       "risk": "change",
       "runOn": "target",
       "file": "printers\\Add-NetworkPrinter.ps1",
-      "desc": "מוסיף מדפסת משותפת מהשרת לכל המשתמשים במחשב. היא מופיעה אצל כל משתמש בכניסה הבאה.",
-      "actions": "1. printui /ga (חיבור גלובלי)\n2. הפעלה מחדש של Spooler (עבודות בתור יבוטלו)",
+      "title": {
+        "he": "הוספת מדפסת רשת לכל המשתמשים",
+        "en": "Add a network printer for all users"
+      },
+      "desc": {
+        "he": "מוסיף מדפסת משותפת מהשרת לכל המשתמשים במחשב. היא מופיעה אצל כל משתמש בכניסה הבאה.",
+        "en": "Adds a shared printer from the server for every user on the computer. Each user sees it at the next sign-in."
+      },
+      "actions": {
+        "he": "1. printui /ga (חיבור גלובלי)\n2. הפעלה מחדש של Spooler (עבודות בתור יבוטלו)",
+        "en": "1. printui /ga (global connection)\n2. Restart the Spooler (queued jobs are cancelled)"
+      },
       "params": [
         {
           "name": "PrinterPath",
-          "label": "נתיב המדפסת, למשל \\\\PRINTSRV\\Reception",
+          "label": {
+            "he": "נתיב המדפסת, למשל \\\\PRINTSRV\\Reception",
+            "en": "Printer path, such as \\\\PRINTSRV\\Reception"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "srv-health",
-      "category": "שרתים",
-      "title": "בדיקת בריאות שרת",
+      "category": "servers",
       "risk": "read",
       "runOn": "target",
       "file": "servers\\Get-ServerHealth.ps1",
-      "desc": "דיסקים, שירותים אוטומטיים שנעצרו, זמן פעילות, ממתין לאתחול ושגיאות קריטיות מ-24 השעות האחרונות. הכול בטבלה אחת עם מצב לכל שורה."
+      "title": {
+        "he": "בדיקת בריאות שרת",
+        "en": "Server health check"
+      },
+      "desc": {
+        "he": "דיסקים, שירותים אוטומטיים שנעצרו, זמן פעילות, ממתין לאתחול ושגיאות קריטיות מ-24 השעות האחרונות. הכול בטבלה אחת עם מצב לכל שורה.",
+        "en": "Disks, automatic services that stopped, uptime, pending restart and critical errors from the last 24 hours. All in one table with a status for every row."
+      }
     },
     {
       "id": "srv-sql-backups",
-      "category": "שרתים",
-      "title": "סטטוס גיבויי SQL",
+      "category": "servers",
       "risk": "read",
       "runOn": "target",
       "file": "servers\\Get-SqlBackupStatus.ps1",
-      "desc": "לכל מסד נתונים מוצג מתי רץ הגיבוי המלא, ה-Diff וה-Log האחרונים, והאם הגיבוי כלל Checksum. המסדים שהוגדרו כחובה ב-config מסומנים כקריטיים אם אין להם גיבוי עדכני."
+      "title": {
+        "he": "סטטוס גיבויי SQL",
+        "en": "SQL backup status"
+      },
+      "desc": {
+        "he": "לכל מסד נתונים מוצג מתי רץ הגיבוי המלא, ה-Diff וה-Log האחרונים, והאם הגיבוי כלל Checksum. המסדים שהוגדרו כחובה בהגדרות מסומנים כקריטיים אם אין להם גיבוי עדכני.",
+        "en": "For every database: when the last full, Diff and Log backups ran, and whether the backup included a checksum. Databases marked as required in the settings are critical when they have no recent backup."
+      }
     },
     {
       "id": "srv-sql-jobs",
-      "category": "שרתים",
-      "title": "Jobs של SQL Agent",
+      "category": "servers",
       "risk": "read",
       "runOn": "target",
       "file": "servers\\Get-SqlAgentJobs.ps1",
-      "desc": "כל ה-Jobs עם התוצאה של ההרצה האחרונה, וזמן ההרצה. Jobs שנכשלו מסומנים באדום."
+      "title": {
+        "he": "Jobs של SQL Agent",
+        "en": "SQL Agent jobs"
+      },
+      "desc": {
+        "he": "כל ה-Jobs עם התוצאה של ההרצה האחרונה, וזמן ההרצה. Jobs שנכשלו מסומנים באדום.",
+        "en": "Every job with the result and time of its last run. Failed jobs are marked in red."
+      }
     },
     {
       "id": "srv-certs",
-      "category": "שרתים",
-      "title": "תעודות שעומדות לפוג",
+      "category": "servers",
       "risk": "read",
       "runOn": "target",
       "file": "servers\\Get-ExpiringCertificates.ps1",
-      "desc": "תעודות SSL בחנות של המחשב (LocalMachine\\My) וכמה ימים נשארו לכל אחת.",
+      "title": {
+        "he": "תעודות שעומדות לפוג",
+        "en": "Certificates about to expire"
+      },
+      "desc": {
+        "he": "תעודות SSL בחנות של המחשב (LocalMachine\\My) וכמה ימים נשארו לכל אחת.",
+        "en": "SSL certificates in the computer store (LocalMachine\\My) and how many days each one has left."
+      },
       "params": [
         {
           "name": "Days",
-          "label": "להתריע על תעודות שפגות בתוך כמה ימים?",
+          "label": {
+            "he": "להתריע על תעודות שפגות בתוך כמה ימים?",
+            "en": "Warn about certificates that expire within how many days?"
+          },
           "default": "60",
-          "required": true
+          "required": true,
+          "type": "number",
+          "ltr": true
         }
       ]
     },
     {
       "id": "srv-shares",
-      "category": "שרתים",
-      "title": "שיתופים פתוחים מדי",
+      "category": "servers",
       "risk": "read",
       "runOn": "target",
       "file": "servers\\Get-OpenShares.ps1",
-      "desc": "כל השיתופים וההרשאות שלהם. שיתוף שפתוח ל-Everyone או ל-Authenticated Users עם הרשאת כתיבה מסומן לבדיקה."
+      "title": {
+        "he": "שיתופים פתוחים מדי",
+        "en": "Shares that are too open"
+      },
+      "desc": {
+        "he": "כל השיתופים וההרשאות שלהם. שיתוף שפתוח ל-Everyone או ל-Authenticated Users עם הרשאת כתיבה מסומן לבדיקה.",
+        "en": "Every share and its permissions. A share open to Everyone or Authenticated Users with write access is marked for review."
+      }
     },
     {
       "id": "ad-find",
-      "category": "משתמשים ו-AD",
-      "title": "חיפוש משתמש",
+      "category": "ad",
       "risk": "read",
       "runOn": "dc",
       "file": "ad\\Find-AdUser.ps1",
-      "desc": "חיפוש לפי שם משתמש או שם מלא. מוצג: פעיל או מושבת, נעול, כניסה אחרונה, מתי שונתה הסיסמה, OU וקבוצות.",
+      "title": {
+        "he": "חיפוש משתמש",
+        "en": "Find a user"
+      },
+      "desc": {
+        "he": "חיפוש לפי שם משתמש או שם מלא. מוצג: פעיל או מושבת, נעול, כניסה אחרונה, מתי שונתה הסיסמה, OU וקבוצות.",
+        "en": "Search by user name or full name. Shows enabled or disabled, locked, last sign-in, password change date, OU and groups."
+      },
       "params": [
         {
           "name": "User",
-          "label": "שם משתמש או חלק מהשם",
+          "label": {
+            "he": "שם משתמש או חלק מהשם",
+            "en": "User name or part of the name"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "ad-locked",
-      "category": "משתמשים ו-AD",
-      "title": "משתמשים נעולים",
+      "category": "ad",
       "risk": "read",
       "runOn": "dc",
       "file": "ad\\Get-LockedUsers.ps1",
-      "desc": "כל החשבונות שנעולים כרגע אחרי ניסיונות סיסמה שגויים."
+      "title": {
+        "he": "משתמשים נעולים",
+        "en": "Locked users"
+      },
+      "desc": {
+        "he": "כל החשבונות שנעולים כרגע אחרי ניסיונות סיסמה שגויים.",
+        "en": "Every account that is locked right now after wrong password attempts."
+      }
     },
     {
       "id": "ad-unlock",
-      "category": "משתמשים ו-AD",
-      "title": "שחרור נעילה",
+      "category": "ad",
       "risk": "change",
       "runOn": "dc",
       "file": "ad\\Unlock-User.ps1",
-      "desc": "משחרר נעילה של חשבון. הסיסמה לא משתנה.",
-      "actions": "1. Unlock-ADAccount למשתמש שהוזן",
+      "title": {
+        "he": "שחרור נעילה",
+        "en": "Unlock an account"
+      },
+      "desc": {
+        "he": "משחרר נעילה של חשבון. הסיסמה לא משתנה.",
+        "en": "Unlocks an account. The password does not change."
+      },
+      "actions": {
+        "he": "1. Unlock-ADAccount למשתמש שהוזן",
+        "en": "1. Unlock-ADAccount for the user you entered"
+      },
       "params": [
         {
           "name": "User",
-          "label": "שם משתמש מדויק (SamAccountName)",
+          "label": {
+            "he": "שם משתמש מדויק (SamAccountName)",
+            "en": "Exact user name (SamAccountName)"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "ad-reset",
-      "category": "משתמשים ו-AD",
-      "title": "איפוס סיסמה",
+      "category": "ad",
       "risk": "change",
       "runOn": "dc",
       "file": "ad\\Reset-UserPassword.ps1",
-      "desc": "יוצר סיסמה זמנית אקראית ומחייב החלפה בכניסה הבאה. הסיסמה מוצגת פעם אחת על המסך ולא נשמרת בלוג.",
-      "actions": "1. סיסמה זמנית אקראית\n2. חובת החלפה בכניסה הבאה\n3. שחרור נעילה",
+      "title": {
+        "he": "איפוס סיסמה",
+        "en": "Reset a password"
+      },
+      "desc": {
+        "he": "יוצר סיסמה זמנית אקראית ומחייב החלפה בכניסה הבאה. הסיסמה מוצגת פעם אחת על המסך ולא נשמרת בלוג.",
+        "en": "Creates a random temporary password and requires a change at the next sign-in. The password is shown once on the screen and is not written to the log."
+      },
+      "actions": {
+        "he": "1. סיסמה זמנית אקראית\n2. חובת החלפה בכניסה הבאה\n3. שחרור נעילה",
+        "en": "1. Random temporary password\n2. Must be changed at the next sign-in\n3. Unlock the account"
+      },
       "params": [
         {
           "name": "User",
-          "label": "שם משתמש מדויק (SamAccountName)",
+          "label": {
+            "he": "שם משתמש מדויק (SamAccountName)",
+            "en": "Exact user name (SamAccountName)"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "ad-new",
-      "category": "משתמשים ו-AD",
-      "title": "פתיחת משתמש חדש לפי תבנית",
+      "category": "ad",
       "risk": "change",
       "runOn": "dc",
       "file": "ad\\New-AdUserFromTemplate.ps1",
-      "desc": "פותח משתמש עם אותן קבוצות, OU, מחלקה וכתובת כמו משתמש קיים (למשל מזכירה אחרת באותו סניף). הסיסמה הזמנית מוצגת פעם אחת.",
-      "actions": "1. יצירת משתמש באותו OU של התבנית\n2. העתקת מחלקה, חברה, משרד וכתובת\n3. הוספה לכל הקבוצות של התבנית\n4. סיסמה זמנית וחובת החלפה",
+      "title": {
+        "he": "פתיחת משתמש חדש לפי תבנית",
+        "en": "New user from a template"
+      },
+      "desc": {
+        "he": "פותח משתמש עם אותן קבוצות, OU, מחלקה וכתובת כמו משתמש קיים (למשל מזכירה אחרת באותו סניף). הסיסמה הזמנית מוצגת פעם אחת.",
+        "en": "Creates a user with the same groups, OU, department and address as an existing user (such as another secretary in the same branch). The temporary password is shown once."
+      },
+      "actions": {
+        "he": "1. יצירת משתמש באותו OU של התבנית\n2. העתקת מחלקה, חברה, משרד וכתובת\n3. הוספה לכל הקבוצות של התבנית\n4. סיסמה זמנית וחובת החלפה",
+        "en": "1. Create the user in the same OU as the template\n2. Copy department, company, office and address\n3. Add to every group of the template\n4. Temporary password that must be changed"
+      },
       "params": [
         {
           "name": "First",
-          "label": "שם פרטי (באנגלית או בעברית)",
+          "label": {
+            "he": "שם פרטי (באנגלית או בעברית)",
+            "en": "First name (English or Hebrew)"
+          },
           "default": "",
           "required": true
         },
         {
           "name": "Last",
-          "label": "שם משפחה",
+          "label": {
+            "he": "שם משפחה",
+            "en": "Last name"
+          },
           "default": "",
           "required": false
         },
         {
           "name": "Sam",
-          "label": "שם משתמש (SamAccountName), למשל dana.c",
+          "label": {
+            "he": "שם משתמש (SamAccountName), למשל dana.c",
+            "en": "User name (SamAccountName), such as dana.c"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         },
         {
           "name": "Template",
-          "label": "משתמש תבנית להעתקה (SamAccountName)",
+          "label": {
+            "he": "משתמש תבנית להעתקה (SamAccountName)",
+            "en": "Template user to copy (SamAccountName)"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "ad-disable",
-      "category": "משתמשים ו-AD",
-      "title": "השבתת עובד שעוזב",
+      "category": "ad",
       "risk": "change",
       "runOn": "dc",
       "file": "ad\\Disable-LeavingUser.ps1",
-      "desc": "משבית את החשבון ורושם בתיאור שלו מתי ומי השבית. החשבון לא נמחק והקבוצות לא מוסרות, אלא רק מוצגות, כך שאפשר להחזיר הכול.",
-      "actions": "1. Disable-ADAccount\n2. עדכון השדה Description עם תאריך ההשבתה\n3. הצגת רשימת הקבוצות (בלי הסרה)",
+      "title": {
+        "he": "השבתת עובד שעוזב",
+        "en": "Disable a leaving employee"
+      },
+      "desc": {
+        "he": "משבית את החשבון ורושם בתיאור שלו מתי ומי השבית. החשבון לא נמחק והקבוצות לא מוסרות, אלא רק מוצגות, כך שאפשר להחזיר הכול.",
+        "en": "Disables the account and writes in its description when it was disabled and by whom. The account is not deleted and the groups are only listed, so everything can be restored."
+      },
+      "actions": {
+        "he": "1. Disable-ADAccount\n2. עדכון השדה Description עם תאריך ההשבתה\n3. הצגת רשימת הקבוצות (בלי הסרה)",
+        "en": "1. Disable-ADAccount\n2. Update the Description field with the date\n3. List the groups (nothing is removed)"
+      },
       "params": [
         {
           "name": "User",
-          "label": "שם משתמש מדויק (SamAccountName)",
+          "label": {
+            "he": "שם משתמש מדויק (SamAccountName)",
+            "en": "Exact user name (SamAccountName)"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "ad-group",
-      "category": "משתמשים ו-AD",
-      "title": "חברי קבוצה",
+      "category": "ad",
       "risk": "read",
       "runOn": "dc",
       "file": "ad\\Get-GroupMembers.ps1",
-      "desc": "כל החברים בקבוצה, כולל קבוצות מקוננות, עם סטטוס וכניסה אחרונה. טוב לבדוק מי ב-Domain Admins.",
+      "title": {
+        "he": "חברי קבוצה",
+        "en": "Group members"
+      },
+      "desc": {
+        "he": "כל החברים בקבוצה, כולל קבוצות מקוננות, עם סטטוס וכניסה אחרונה. טוב לבדוק מי ב-Domain Admins.",
+        "en": "Every member of a group, including nested groups, with status and last sign-in. Useful for checking who is in Domain Admins."
+      },
       "params": [
         {
           "name": "Group",
-          "label": "שם הקבוצה",
+          "label": {
+            "he": "שם הקבוצה",
+            "en": "Group name"
+          },
           "default": "Domain Admins",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "ad-stale",
-      "category": "משתמשים ו-AD",
-      "title": "משתמשים ומחשבים לא פעילים",
+      "category": "ad",
       "risk": "read",
       "runOn": "dc",
       "file": "ad\\Get-StaleAccounts.ps1",
-      "desc": "חשבונות פעילים שלא התחברו X ימים. אלה מועמדים להשבתה ומהווים סיכון אבטחה.",
+      "title": {
+        "he": "משתמשים ומחשבים לא פעילים",
+        "en": "Inactive users and computers"
+      },
+      "desc": {
+        "he": "חשבונות פעילים שלא התחברו X ימים. אלה מועמדים להשבתה ומהווים סיכון אבטחה.",
+        "en": "Enabled accounts that have not signed in for X days. They are candidates for disabling and a security risk."
+      },
       "params": [
         {
           "name": "Days",
-          "label": "לא התחברו כמה ימים?",
+          "label": {
+            "he": "לא התחברו כמה ימים?",
+            "en": "No sign-in for how many days?"
+          },
           "default": "90",
-          "required": true
+          "required": true,
+          "type": "number",
+          "ltr": true
         }
       ]
     },
     {
       "id": "m365-dl",
-      "category": "Office 365",
-      "title": "רשימת תפוצה: כל החברים",
+      "category": "m365",
       "risk": "read",
       "runOn": "console",
       "file": "m365\\Export-DistributionList.ps1",
-      "desc": "כל החברים ברשימת תפוצה, כולל רשימות מקוננות (בלי כפילויות), עם סוג החבר. ריק = רשימה של כל רשימות התפוצה.",
+      "title": {
+        "he": "רשימת תפוצה: כל החברים",
+        "en": "Distribution list: all members"
+      },
+      "desc": {
+        "he": "כל החברים ברשימת תפוצה, כולל רשימות מקוננות (בלי כפילויות), עם סוג החבר. ריק = רשימה של כל רשימות התפוצה.",
+        "en": "Every member of a distribution list, including nested lists (without duplicates), with the member type. Empty = a list of all distribution lists."
+      },
       "params": [
         {
           "name": "List",
-          "label": "כתובת הרשימה (ריק = הצג את כל הרשימות)",
+          "label": {
+            "he": "כתובת הרשימה (ריק = הצג את כל הרשימות)",
+            "en": "List address (empty = show every list)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         }
       ]
     },
     {
       "id": "m365-fwd",
-      "category": "Office 365",
-      "title": "העברות מייל חשודות",
+      "category": "m365",
       "risk": "read",
       "runOn": "console",
       "file": "m365\\Get-MailForwarding.ps1",
-      "desc": "תיבות שמעבירות מייל החוצה. העברה לכתובת חיצונית היא סימן נפוץ לתיבה שנפרצה. אפשר לסרוק גם כללי Inbox (איטי).",
+      "title": {
+        "he": "העברות מייל חשודות",
+        "en": "Suspicious mail forwarding"
+      },
+      "desc": {
+        "he": "תיבות שמעבירות מייל החוצה. העברה לכתובת חיצונית היא סימן נפוץ לתיבה שנפרצה. אפשר לסרוק גם כללי Inbox (איטי).",
+        "en": "Mailboxes that forward mail outside. Forwarding to an external address is a common sign of a compromised mailbox. Inbox rules can be scanned too (slow)."
+      },
       "params": [
         {
           "name": "Rules",
-          "label": "לסרוק גם כללי Inbox? (כן/לא, איטי)",
-          "default": "לא",
-          "required": true
+          "label": {
+            "he": "לסרוק גם כללי Inbox? (איטי)",
+            "en": "Scan Inbox rules too? (slow)"
+          },
+          "default": "no",
+          "required": true,
+          "type": "yesno"
         }
       ]
     },
     {
       "id": "m365-perm",
-      "category": "Office 365",
-      "title": "הרשאות לתיבות",
+      "category": "m365",
       "risk": "read",
       "runOn": "console",
       "file": "m365\\Get-MailboxPermissions.ps1",
-      "desc": "FullAccess, SendAs ו-SendOnBehalf לתיבה מסוימת. ריק = כל התיבות המשותפות.",
+      "title": {
+        "he": "הרשאות לתיבות",
+        "en": "Mailbox permissions"
+      },
+      "desc": {
+        "he": "FullAccess, SendAs ו-SendOnBehalf לתיבה מסוימת. ריק = כל התיבות המשותפות.",
+        "en": "FullAccess, SendAs and SendOnBehalf for one mailbox. Empty = every shared mailbox."
+      },
       "params": [
         {
           "name": "Mailbox",
-          "label": "כתובת התיבה (ריק = כל התיבות המשותפות)",
+          "label": {
+            "he": "כתובת התיבה (ריק = כל התיבות המשותפות)",
+            "en": "Mailbox address (empty = every shared mailbox)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         }
       ]
     },
     {
       "id": "m365-size",
-      "category": "Office 365",
-      "title": "גודל תיבות וכניסה אחרונה",
+      "category": "m365",
       "risk": "read",
       "runOn": "console",
       "file": "m365\\Get-MailboxSizes.ps1",
-      "desc": "גודל מול מכסה לכל תיבה. מעל 85% מסומן. תיבה שלא נכנסו אליה 90 יום מסומנת לבדיקה (אולי אפשר לחסוך רישיון)."
+      "title": {
+        "he": "גודל תיבות וכניסה אחרונה",
+        "en": "Mailbox sizes and last sign-in"
+      },
+      "desc": {
+        "he": "גודל מול מכסה לכל תיבה. מעל 85% מסומן. תיבה שלא נכנסו אליה 90 יום מסומנת לבדיקה (אולי אפשר לחסוך רישיון).",
+        "en": "Size against quota for every mailbox. Above 85% is marked. A mailbox with no sign-in for 90 days is marked for review (a license may be saved)."
+      }
     },
     {
       "id": "m365-lic",
-      "category": "Office 365",
-      "title": "רישיונות: בשימוש מול פנויים",
+      "category": "m365",
       "risk": "read",
       "runOn": "console",
       "file": "m365\\Get-Licenses.ps1",
-      "desc": "כמה רישיונות קנויים מול בשימוש, ומי מחזיק רישיון. משתמש חסום עם רישיון, או משתמש שלא נכנס 60 יום, מסומן."
+      "title": {
+        "he": "רישיונות: בשימוש מול פנויים",
+        "en": "Licenses: used and free"
+      },
+      "desc": {
+        "he": "כמה רישיונות קנויים מול בשימוש, ומי מחזיק רישיון. משתמש חסום עם רישיון, או משתמש שלא נכנס 60 יום, מסומן.",
+        "en": "How many licenses were bought and how many are in use, and who holds one. A blocked user with a license, or a user with no sign-in for 60 days, is marked."
+      }
     },
     {
       "id": "m365-mfa",
-      "category": "Office 365",
-      "title": "מצב MFA לכל המשתמשים",
+      "category": "m365",
       "risk": "read",
       "runOn": "console",
       "file": "m365\\Get-MfaStatus.ps1",
-      "desc": "מי רשום ל-MFA ובאילו שיטות. מנהל בלי MFA זה הסיכון מספר 1."
+      "title": {
+        "he": "מצב MFA לכל המשתמשים",
+        "en": "MFA status for all users"
+      },
+      "desc": {
+        "he": "מי רשום ל-MFA ובאילו שיטות. מנהל בלי MFA זה הסיכון מספר 1.",
+        "en": "Who is registered for MFA and with which methods. An admin without MFA is the number one risk."
+      }
     },
     {
       "id": "sec-admins",
-      "category": "אבטחה",
-      "title": "מי Local Admin",
+      "category": "security",
       "risk": "read",
       "runOn": "target",
       "file": "security\\Get-LocalAdmins.ps1",
-      "desc": "חברי קבוצת Administrators המקומית. כל מי שהוא לא Administrator מובנה ולא Domain Admins מסומן לבדיקה."
+      "title": {
+        "he": "מי Local Admin",
+        "en": "Local administrators"
+      },
+      "desc": {
+        "he": "חברי קבוצת Administrators המקומית. כל מי שהוא לא Administrator מובנה ולא Domain Admins מסומן לבדיקה.",
+        "en": "Members of the local Administrators group. Anyone other than the built-in Administrator and Domain Admins is marked for review."
+      }
     },
     {
       "id": "sec-bitlocker",
-      "category": "אבטחה",
-      "title": "מצב BitLocker",
+      "category": "security",
       "risk": "read",
       "runOn": "target",
       "file": "security\\Get-BitLockerStatus.ps1",
-      "desc": "מצב ההצפנה בכל כונן וסוגי המפתחות. כדי לראות את מפתח השחזור עצמו, משתמשים בכלי בקטגוריה 'רגיש'."
+      "title": {
+        "he": "מצב BitLocker",
+        "en": "BitLocker status"
+      },
+      "desc": {
+        "he": "מצב ההצפנה בכל כונן וסוגי המפתחות. כדי לראות את מפתח השחזור עצמו, משתמשים בכלי בקטגוריה 'רגיש'.",
+        "en": "Encryption status of every drive and the types of key protectors. To see the recovery key itself, use the tool in the 'Sensitive' category."
+      }
     },
     {
       "id": "sec-defender",
-      "category": "אבטחה",
-      "title": "מצב Defender",
+      "category": "security",
       "risk": "read",
       "runOn": "target",
       "file": "security\\Get-DefenderStatus.ps1",
-      "desc": "אנטי-וירוס והגנה בזמן אמת, גיל החתימות, סריקה אחרונה, Tamper Protection ואיומים שזוהו ב-30 הימים האחרונים."
+      "title": {
+        "he": "מצב Defender",
+        "en": "Defender status"
+      },
+      "desc": {
+        "he": "אנטי-וירוס והגנה בזמן אמת, גיל החתימות, סריקה אחרונה, Tamper Protection ואיומים שזוהו ב-30 הימים האחרונים.",
+        "en": "Antivirus and real-time protection, signature age, last scan, Tamper Protection and threats found in the last 30 days."
+      }
     },
     {
       "id": "sec-failed",
-      "category": "אבטחה",
-      "title": "כניסות שנכשלו (מה-DC)",
+      "category": "security",
       "risk": "read",
       "runOn": "dc",
       "file": "ad\\Get-FailedLogons.ps1",
-      "desc": "ניסיונות סיסמה שגויים ונעילות, מקובצים לפי משתמש ומקור. 20 ניסיונות ומעלה ממקור אחד יכולים להעיד על ניחוש סיסמאות או על מכשיר עם סיסמה ישנה.",
+      "title": {
+        "he": "כניסות שנכשלו (מה-DC)",
+        "en": "Failed sign-ins (from the DC)"
+      },
+      "desc": {
+        "he": "ניסיונות סיסמה שגויים ונעילות, מקובצים לפי משתמש ומקור. 20 ניסיונות ומעלה ממקור אחד יכולים להעיד על ניחוש סיסמאות או על מכשיר עם סיסמה ישנה.",
+        "en": "Wrong password attempts and lockouts, grouped by user and source. 20 attempts or more from one source can mean password guessing or a device with an old password."
+      },
       "params": [
         {
           "name": "Hours",
-          "label": "כמה שעות אחורה?",
+          "label": {
+            "he": "כמה שעות אחורה?",
+            "en": "How many hours back?"
+          },
           "default": "24",
-          "required": true
+          "required": true,
+          "type": "number",
+          "ltr": true
         }
       ]
     },
     {
       "id": "sens-wifi",
-      "category": "רגיש – מוצג רק על המסך",
-      "title": "סיסמאות WiFi שמורות",
+      "category": "sensitive",
       "risk": "sensitive",
       "runOn": "target",
       "file": "sensitive\\Get-WifiPasswords.ps1",
-      "desc": "כל רשתות ה-WiFi השמורות במחשב עם הסיסמה. הקבצים הזמניים נמחקים מיד."
+      "title": {
+        "he": "סיסמאות WiFi שמורות",
+        "en": "Saved WiFi passwords"
+      },
+      "desc": {
+        "he": "כל רשתות ה-WiFi השמורות במחשב עם הסיסמה. הקבצים הזמניים נמחקים מיד.",
+        "en": "Every WiFi network saved on the computer with its password. The temporary files are deleted immediately."
+      }
     },
     {
       "id": "sens-keys",
-      "category": "רגיש – מוצג רק על המסך",
-      "title": "מפתחות רישיון Windows/Office",
+      "category": "sensitive",
       "risk": "sensitive",
       "runOn": "target",
       "file": "sensitive\\Get-ProductKeys.ps1",
-      "desc": "מפתח היצרן מה-BIOS (OEM), המפתח המותקן מהרישום, ו-5 התווים האחרונים של כל רישיון Windows ו-Office עם הסטטוס שלו."
+      "title": {
+        "he": "מפתחות רישיון Windows/Office",
+        "en": "Windows/Office license keys"
+      },
+      "desc": {
+        "he": "מפתח היצרן מה-BIOS (OEM), המפתח המותקן מהרישום, ו-5 התווים האחרונים של כל רישיון Windows ו-Office עם הסטטוס שלו.",
+        "en": "The manufacturer key from the BIOS (OEM), the installed key from the registry, and the last 5 characters of every Windows and Office license with its status."
+      }
     },
     {
       "id": "sens-bl-local",
-      "category": "רגיש – מוצג רק על המסך",
-      "title": "מפתח שחזור BitLocker מהמחשב",
+      "category": "sensitive",
       "risk": "sensitive",
       "runOn": "target",
       "file": "sensitive\\Get-BitLockerKeysLocal.ps1",
-      "desc": "מפתח השחזור (48 ספרות) של כל כונן מוצפן ביעד."
+      "title": {
+        "he": "מפתח שחזור BitLocker מהמחשב",
+        "en": "BitLocker recovery key from the computer"
+      },
+      "desc": {
+        "he": "מפתח השחזור (48 ספרות) של כל כונן מוצפן ביעד.",
+        "en": "The recovery key (48 digits) of every encrypted drive on the target."
+      }
     },
     {
       "id": "sens-bl-ad",
-      "category": "רגיש – מוצג רק על המסך",
-      "title": "מפתח שחזור BitLocker מה-AD",
+      "category": "sensitive",
       "risk": "sensitive",
       "runOn": "dc",
       "file": "sensitive\\Get-BitLockerKeysAD.ps1",
-      "desc": "כשמחשב נתקע במסך השחזור: מקלידים את שם המחשב או את 8 התווים הראשונים של ה-Key ID שעל המסך, ומקבלים את המפתח מה-AD.",
+      "title": {
+        "he": "מפתח שחזור BitLocker מה-AD",
+        "en": "BitLocker recovery key from AD"
+      },
+      "desc": {
+        "he": "כשמחשב נתקע במסך השחזור: מקלידים את שם המחשב או את 8 התווים הראשונים של ה-Key ID שעל המסך, ומקבלים את המפתח מה-AD.",
+        "en": "When a computer is stuck at the recovery screen: type the computer name or the first 8 characters of the Key ID on the screen, and get the key from AD."
+      },
       "params": [
         {
           "name": "Query",
-          "label": "שם מחשב או Key ID (8 תווים ראשונים)",
+          "label": {
+            "he": "שם מחשב או Key ID (8 תווים ראשונים)",
+            "en": "Computer name or Key ID (first 8 characters)"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "sens-vt",
-      "category": "רגיש – מוצג רק על המסך",
-      "title": "בדיקת קבצים ב-VirusTotal",
+      "category": "sensitive",
       "risk": "sensitive",
       "runOn": "local",
       "file": "sensitive\\Test-VirusTotal.ps1",
-      "desc": "בודק קובץ או תיקייה (עד 50 קבצים). ברירת המחדל שולחת רק את ה-Hash, והקובץ לא יוצא מהמחשב. העלאה של קובץ לא מוכר רק אם בחרת \"כן\". דורש VirusTotalApiKey ב-config.",
-      "actions": "1. חישוב SHA256 ובדיקה מול VirusTotal\n2. אם בחרת כן: העלאת קבצים שלא מוכרים (הם נשמרים אצל VirusTotal!)",
+      "title": {
+        "he": "בדיקת קבצים ב-VirusTotal",
+        "en": "Check files in VirusTotal"
+      },
+      "desc": {
+        "he": "בודק קובץ או תיקייה (עד 50 קבצים). ברירת המחדל שולחת רק את ה-Hash, והקובץ לא יוצא מהמחשב. העלאה של קובץ לא מוכר רק אם בחרת \"כן\". דורש VirusTotalApiKey בהגדרות.",
+        "en": "Checks a file or folder (up to 50 files). By default only the hash is sent and the file does not leave the computer. An unknown file is uploaded only if you chose \"Yes\". Needs VirusTotalApiKey in the settings."
+      },
+      "actions": {
+        "he": "1. חישוב SHA256 ובדיקה מול VirusTotal\n2. אם בחרת כן: העלאת קבצים שלא מוכרים (הם נשמרים אצל VirusTotal!)",
+        "en": "1. Compute SHA256 and check it in VirusTotal\n2. If you chose Yes: upload unknown files (VirusTotal keeps them!)"
+      },
       "params": [
         {
           "name": "Path",
-          "label": "נתיב לקובץ או לתיקייה",
+          "label": {
+            "he": "נתיב לקובץ או לתיקייה",
+            "en": "Path to a file or folder"
+          },
           "default": "",
-          "required": true
+          "required": true,
+          "ltr": true
         },
         {
           "name": "Upload",
-          "label": "להעלות קבצים שלא מוכרים? (כן/לא)",
-          "default": "לא",
-          "required": true
+          "label": {
+            "he": "להעלות קבצים שלא מוכרים?",
+            "en": "Upload unknown files?"
+          },
+          "default": "no",
+          "required": true,
+          "type": "yesno"
         }
       ]
     },
     {
       "id": "net-test",
-      "category": "רשת",
-      "title": "בדיקת חיבור ופורטים",
+      "category": "network",
       "risk": "read",
       "runOn": "local",
       "file": "network\\Test-HostPorts.ps1",
-      "desc": "מהמחשב שלך אל היעד: Ping, תרגום DNS, ובדיקה אם הפורטים פתוחים (RDP 3389, SMB 445, WinRM 5985, SQL 1433, HTTP/S).",
+      "title": {
+        "he": "בדיקת חיבור ופורטים",
+        "en": "Connection and port test"
+      },
+      "desc": {
+        "he": "מהמחשב שלך אל היעד: Ping, תרגום DNS, ובדיקה אם הפורטים פתוחים (RDP 3389, SMB 445, WinRM 5985, SQL 1433, HTTP/S).",
+        "en": "From your computer to the target: ping, DNS resolution, and whether the ports are open (RDP 3389, SMB 445, WinRM 5985, SQL 1433, HTTP/S)."
+      },
       "params": [
         {
           "name": "Hosts",
-          "label": "יעדים (מופרדים בפסיק). ריק = היעד שנבחר",
+          "label": {
+            "he": "יעדים (מופרדים בפסיק). ריק = היעד שנבחר",
+            "en": "Targets (separated by commas). Empty = the selected target"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         },
         {
           "name": "Ports",
-          "label": "פורטים לבדיקה",
+          "label": {
+            "he": "פורטים לבדיקה",
+            "en": "Ports to check"
+          },
           "default": "3389,445,5985,1433,80,443",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "net-winrm",
-      "category": "רשת",
-      "title": "בדיקת גישה מרחוק (WinRM)",
+      "category": "network",
       "risk": "read",
       "runOn": "local",
       "file": "network\\Test-RemoteAccess.ps1",
-      "desc": "בודק אם הכלי יכול להריץ פקודות על היעד. אם לא, מוצגת הסיבה ומה עושים. זה מה שכפתור \"בדוק חיבור\" מריץ."
+      "title": {
+        "he": "בדיקת גישה מרחוק (WinRM)",
+        "en": "Remote access test (WinRM)"
+      },
+      "desc": {
+        "he": "בודק אם הכלי יכול להריץ פקודות על היעד. אם לא, מוצגת הסיבה ומה עושים. זה מה שכפתור \"בדוק חיבור\" מריץ.",
+        "en": "Checks whether the toolkit can run commands on the target. If not, it shows the reason and what to do. This is what the \"Test connection\" button runs."
+      }
     },
     {
       "id": "net-scan",
-      "category": "רשת",
-      "title": "סריקת מכשירים ברשת",
+      "category": "network",
       "risk": "read",
       "runOn": "local",
       "file": "network\\Find-NetworkDevices.ps1",
-      "desc": "Ping לכל 254 הכתובות ברשת, עם שם וכתובת MAC. טוב למציאת מדפסת, מצלמה או מחשב \"שנעלם\".",
+      "title": {
+        "he": "סריקת מכשירים ברשת",
+        "en": "Scan devices on the network"
+      },
+      "desc": {
+        "he": "Ping לכל 254 הכתובות ברשת, עם שם וכתובת MAC. טוב למציאת מדפסת, מצלמה או מחשב \"שנעלם\".",
+        "en": "Pings all 254 addresses on the network, with name and MAC address. Useful for finding a printer, camera or computer that \"disappeared\"."
+      },
       "params": [
         {
           "name": "Subnet",
-          "label": "רשת לסריקה, למשל 192.168.1 (ריק = הרשת שלי)",
+          "label": {
+            "he": "רשת לסריקה, למשל 192.168.1 (ריק = הרשת שלי)",
+            "en": "Network to scan, such as 192.168.1 (empty = my network)"
+          },
           "default": "",
-          "required": false
+          "required": false,
+          "ltr": true
         }
       ]
     },
     {
       "id": "rep-daily",
-      "category": "דוחות",
-      "title": "צ'קליסט בוקר (כל השרתים)",
+      "category": "reports",
       "risk": "read",
       "runOn": "local",
       "file": "reports\\Invoke-DailyCheck.ps1",
-      "desc": "עובר על כל השרתים וה-DC מ-config ובודק בריאות, תעודות, גיבויי SQL, Jobs שנכשלו, משתמשים נעולים וקבצי גיבוי בתיקיות (BackupFolders). נשמר אוטומטית כדוח HTML. מה שלא תקין מופיע ראשון."
+      "title": {
+        "he": "צ'קליסט בוקר (כל השרתים)",
+        "en": "Morning checklist (all servers)"
+      },
+      "desc": {
+        "he": "עובר על כל השרתים וה-DC מההגדרות ובודק בריאות, תעודות, גיבויי SQL, Jobs שנכשלו, משתמשים נעולים וקבצי גיבוי בתיקיות (BackupFolders). נשמר אוטומטית כדוח HTML. מה שלא תקין מופיע ראשון.",
+        "en": "Goes over every server and the DC in the settings and checks health, certificates, SQL backups, failed jobs, locked users and backup files in folders (BackupFolders). Saved automatically as an HTML report. Whatever is wrong comes first."
+      }
     },
     {
       "id": "rep-inventory",
-      "category": "דוחות",
-      "title": "מלאי מחשבים",
+      "category": "reports",
       "risk": "read",
       "runOn": "local",
       "file": "reports\\Get-Inventory.ps1",
-      "desc": "אוסף מכל המחשבים: דגם, סריאלי, מעבד, זיכרון, דיסק, גרסת Windows ומשתמש מחובר. נשמר כ-CSV שנפתח באקסל.",
+      "title": {
+        "he": "מלאי מחשבים",
+        "en": "Computer inventory"
+      },
+      "desc": {
+        "he": "אוסף מכל המחשבים: דגם, סריאלי, מעבד, זיכרון, דיסק, גרסת Windows ומשתמש מחובר. נשמר כ-CSV שנפתח באקסל.",
+        "en": "Collects from every computer: model, serial, processor, memory, disk, Windows version and signed-in user. Saved as a CSV that opens in Excel."
+      },
       "params": [
         {
           "name": "Computers",
-          "label": "AD = כל המחשבים הפעילים בדומיין, או רשימת שמות מופרדת בפסיק",
+          "label": {
+            "he": "AD = כל המחשבים הפעילים בדומיין, או רשימת שמות מופרדת בפסיק",
+            "en": "AD = every active computer in the domain, or a list of names separated by commas"
+          },
           "default": "AD",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     },
     {
       "id": "rep-schedule",
-      "category": "דוחות",
-      "title": "הפעלת דוח בוקר אוטומטי",
+      "category": "reports",
       "risk": "change",
       "runOn": "local",
       "file": "reports\\Register-DailyReport.ps1",
-      "desc": "יוצר משימה מתוזמנת במחשב שלך שמריצה את צ'קליסט הבוקר בימים א'-ה'. הדוח נפתח לבד, ואם יש בעיות מוצגת התראה.",
-      "actions": "1. יצירת משימה מתוזמנת IT-Toolkit Daily Report במחשב הזה\n2. רצה כמשתמש שלך כשאתה מחובר (בלי לשמור סיסמה)",
+      "title": {
+        "he": "הפעלת דוח בוקר אוטומטי",
+        "en": "Turn on the automatic morning report"
+      },
+      "desc": {
+        "he": "יוצר משימה מתוזמנת במחשב שלך שמריצה את צ'קליסט הבוקר בימים א'-ה'. הדוח נפתח לבד, ואם יש בעיות מוצגת התראה.",
+        "en": "Creates a scheduled task on your computer that runs the morning checklist Sunday to Thursday. The report opens by itself, and a message appears if there are problems."
+      },
+      "actions": {
+        "he": "1. יצירת משימה מתוזמנת IT-Toolkit Daily Report במחשב הזה\n2. רצה כמשתמש שלך כשאתה מחובר (בלי לשמור סיסמה)",
+        "en": "1. Create the scheduled task IT-Toolkit Daily Report on this computer\n2. Runs as your user while you are signed in (no password is saved)"
+      },
       "params": [
         {
           "name": "Time",
-          "label": "באיזו שעה?",
+          "label": {
+            "he": "באיזו שעה?",
+            "en": "At what time?"
+          },
           "default": "07:30",
-          "required": true
+          "required": true,
+          "ltr": true
         }
       ]
     }

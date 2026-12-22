@@ -1,8 +1,9 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 function Step($n, [scriptblock]$b) {
-    try { $o = & $b; [pscustomobject]@{ 'שלב' = $n; 'מצב' = 'בוצע'; 'פרטים' = "$o".Trim() } }
-    catch { [pscustomobject]@{ 'שלב' = $n; 'מצב' = 'נכשל'; 'פרטים' = $_.Exception.Message } }
+    try { $o = & $b; [pscustomobject]@{ (T 'שלב' 'Step') = $n; Status = 'done'; (T 'פרטים' 'Details') = "$o".Trim() } }
+    catch { [pscustomobject]@{ (T 'שלב' 'Step') = $n; Status = 'failed'; (T 'פרטים' 'Details') = $_.Exception.Message } }
 }
-Step 'ניקוי DNS Cache' { Clear-DnsClientCache; 'OK' }
-Step 'רישום מחדש ב-DNS' { ipconfig.exe /registerdns | Out-Null; 'נשלחה בקשת רישום. עשוי לקחת עד 15 דקות.' }
-Step 'שרתי DNS מוגדרים' { (Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses } | ForEach-Object { "$($_.InterfaceAlias): $($_.ServerAddresses -join ', ')" }) -join ' | ' }
+Step (T 'ניקוי DNS Cache' 'Clear DNS cache') { Clear-DnsClientCache; 'OK' }
+Step (T 'רישום מחדש ב-DNS' 'Re-register in DNS') { ipconfig.exe /registerdns | Out-Null; (T 'נשלחה בקשת רישום. עשוי לקחת עד 15 דקות.' 'Registration was requested. It can take up to 15 minutes.') }
+Step (T 'שרתי DNS מוגדרים' 'Configured DNS servers') { (Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses } | ForEach-Object { "$($_.InterfaceAlias): $($_.ServerAddresses -join ', ')" }) -join ' | ' }

@@ -1,4 +1,5 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 # קבצי PST/OST במקומות ש-Outlook שומר בהם בפועל, בכל פרופיל משתמש.
 # לא סורק את כל C:\Users, כי זה לוקח דקות ארוכות במחשבים עם תיקיות פיתוח וגיבויים.
 $found = @()
@@ -24,9 +25,9 @@ foreach ($dk in Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3') {
     }
 }
 $found = @($found | Sort-Object FullName -Unique)
-if ($found.Count -eq 0) { [pscustomobject]@{ 'קובץ' = 'לא נמצאו קבצי PST/OST במיקומים הרגילים'; 'סוג' = ''; 'גודל GB' = ''; 'שונה לאחרונה' = ''; 'מצב' = 'תקין' }; return }
+if ($found.Count -eq 0) { [pscustomobject]@{ (T 'קובץ' 'File') = (T 'לא נמצאו קבצי PST/OST במיקומים הרגילים' 'No PST/OST files were found in the usual locations'); (T 'סוג' 'Type') = ''; (T 'גודל GB' 'Size GB') = ''; (T 'שונה לאחרונה' 'Last modified') = ''; Status = 'ok' }; return }
 foreach ($f in $found | Sort-Object Length -Descending) {
     $gb = [math]::Round($f.Length / 1GB, 2)
-    $st = 'תקין'; if ($gb -ge 45) { $st = 'קריטי' } elseif ($gb -ge 20) { $st = 'אזהרה' }
-    [pscustomobject]@{ 'קובץ' = $f.FullName; 'סוג' = $f.Extension.TrimStart('.').ToUpper(); 'גודל GB' = $gb; 'שונה לאחרונה' = $f.LastWriteTime.ToString('dd/MM/yyyy'); 'מצב' = $st }
+    $st = 'ok'; if ($gb -ge 45) { $st = 'crit' } elseif ($gb -ge 20) { $st = 'warn' }
+    [pscustomobject]@{ (T 'קובץ' 'File') = $f.FullName; (T 'סוג' 'Type') = $f.Extension.TrimStart('.').ToUpper(); (T 'גודל GB' 'Size GB') = $gb; (T 'שונה לאחרונה' 'Last modified') = $f.LastWriteTime.ToString('dd/MM/yyyy'); Status = $st }
 }

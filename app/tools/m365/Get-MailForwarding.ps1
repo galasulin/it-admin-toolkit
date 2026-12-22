@@ -1,4 +1,5 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 # העברת מייל לכתובת חיצונית היא סימן קלאסי לתיבה שנפרצה
 . (Join-Path $PSScriptRoot '_M365.ps1')
 Connect-TkExchange
@@ -10,16 +11,16 @@ foreach ($m in Get-EXOMailbox -ResultSize Unlimited -Properties ForwardingSmtpAd
     if (-not $fw) { continue }
     $found++
     $ext = ($fw -match '@') -and ($domains -notcontains ($fw.Split('@')[-1].ToLower()))
-    [pscustomobject]@{ 'תיבה' = $m.PrimarySmtpAddress; 'מועבר אל' = $fw; 'סוג' = 'העברה ברמת התיבה'; 'שומר עותק' = $(if ($m.DeliverToMailboxAndForward) { 'כן' } else { 'לא' }); 'מצב' = $(if ($ext) { 'קריטי' } else { 'לבדוק' }) }
+    [pscustomobject]@{ (T 'תיבה' 'Mailbox') = $m.PrimarySmtpAddress; (T 'מועבר אל' 'Forwards to') = $fw; (T 'סוג' 'Type') = (T 'העברה ברמת התיבה' 'Mailbox-level forwarding'); (T 'שומר עותק' 'Keeps a copy') = $(if ($m.DeliverToMailboxAndForward) { (T 'כן' 'Yes') } else { (T 'לא' 'No') }); Status = $(if ($ext) { 'crit' } else { 'check' }) }
 }
-if ("$($P.Rules)" -eq 'כן') {
-    Write-Host 'סורק כללי Inbox בכל התיבות. זה עשוי לקחת כמה דקות...' -ForegroundColor Cyan
+if ("$($P.Rules)" -in 'yes', 'כן') {
+    Write-Host (T 'סורק כללי Inbox בכל התיבות. זה עשוי לקחת כמה דקות...' 'Scanning Inbox rules in every mailbox. This can take a few minutes...') -ForegroundColor Cyan
     foreach ($m in Get-EXOMailbox -ResultSize Unlimited) {
         foreach ($r in Get-InboxRule -Mailbox $m.PrimarySmtpAddress -ErrorAction SilentlyContinue | Where-Object { $_.Enabled -and ($_.ForwardTo -or $_.ForwardAsAttachmentTo -or $_.RedirectTo) }) {
             $found++
             $to = (@($r.ForwardTo) + @($r.ForwardAsAttachmentTo) + @($r.RedirectTo) | Where-Object { $_ }) -join ', '
-            [pscustomobject]@{ 'תיבה' = $m.PrimarySmtpAddress; 'מועבר אל' = $to; 'סוג' = "כלל Inbox: $($r.Name)"; 'שומר עותק' = ''; 'מצב' = 'לבדוק' }
+            [pscustomobject]@{ (T 'תיבה' 'Mailbox') = $m.PrimarySmtpAddress; (T 'מועבר אל' 'Forwards to') = $to; (T 'סוג' 'Type') = (T "כלל Inbox: $($r.Name)" "Inbox rule: $($r.Name)"); (T 'שומר עותק' 'Keeps a copy') = ''; Status = 'check' }
         }
     }
 }
-if ($found -eq 0) { [pscustomobject]@{ 'תיבה' = 'אין העברות מייל'; 'מועבר אל' = ''; 'סוג' = ''; 'שומר עותק' = ''; 'מצב' = 'תקין' } }
+if ($found -eq 0) { [pscustomobject]@{ (T 'תיבה' 'Mailbox') = (T 'אין העברות מייל' 'No mail forwarding'); (T 'מועבר אל' 'Forwards to') = ''; (T 'סוג' 'Type') = ''; (T 'שומר עותק' 'Keeps a copy') = ''; Status = 'ok' } }

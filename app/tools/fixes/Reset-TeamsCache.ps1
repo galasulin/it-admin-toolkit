@@ -1,4 +1,5 @@
 ﻿param([hashtable]$P = @{})
+function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 # משנה שם לתיקיות ה-Cache של Teams (הקלאסי והחדש). לא נמחק כלום. מדלג על משתמש ש-Teams פתוח אצלו.
 $user = "$($P.User)".Trim()
 $stamp = Get-Date -Format 'yyyyMMdd-HHmm'
@@ -15,11 +16,11 @@ foreach ($u in Get-ChildItem 'C:\Users' -Directory -ErrorAction SilentlyContinue
     ) | Where-Object { Test-Path $_ }
     if (-not $paths) { continue }
     if ($running[$u.Name.ToLower()]) {
-        [pscustomobject]@{ 'משתמש' = $u.Name; 'תיקייה' = ''; 'מצב' = 'דולג'; 'פרטים' = 'Teams פתוח אצל המשתמש. לסגור אותו ולהריץ שוב.' }
+        [pscustomobject]@{ (T 'משתמש' 'User') = $u.Name; (T 'תיקייה' 'Folder') = ''; Status = 'skipped'; (T 'פרטים' 'Details') = (T 'Teams פתוח אצל המשתמש. לסגור אותו ולהריץ שוב.' 'Teams is open for this user. Close it and run again.') }
         continue
     }
     foreach ($item in $paths) {
-        try { Rename-Item $item "$(Split-Path $item -Leaf).old_$stamp" -ErrorAction Stop; [pscustomobject]@{ 'משתמש' = $u.Name; 'תיקייה' = $item; 'מצב' = 'בוצע'; 'פרטים' = 'Teams ייבנה מחדש בפתיחה הבאה' } }
-        catch { [pscustomobject]@{ 'משתמש' = $u.Name; 'תיקייה' = $item; 'מצב' = 'נכשל'; 'פרטים' = $_.Exception.Message } }
+        try { Rename-Item $item "$(Split-Path $item -Leaf).old_$stamp" -ErrorAction Stop; [pscustomobject]@{ (T 'משתמש' 'User') = $u.Name; (T 'תיקייה' 'Folder') = $item; Status = 'done'; (T 'פרטים' 'Details') = (T 'Teams ייבנה מחדש בפתיחה הבאה' 'Teams rebuilds it the next time it opens') } }
+        catch { [pscustomobject]@{ (T 'משתמש' 'User') = $u.Name; (T 'תיקייה' 'Folder') = $item; Status = 'failed'; (T 'פרטים' 'Details') = $_.Exception.Message } }
     }
 }
