@@ -31,8 +31,8 @@ if (-not $Serve) {
     $args2 = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Serve -Pipe $name"
     if ($DataRoot) { $args2 += " -DataRoot `"$DataRoot`"" }
     $pr = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-    if ($NoElevate -or $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Start-Process powershell.exe -ArgumentList $args2 -WindowStyle Hidden }
-    else { try { Start-Process powershell.exe -Verb RunAs -ArgumentList $args2 -WindowStyle Hidden } catch { $ps.Dispose(); return } }
+    if ($NoElevate -or $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Start-Process (Join-Path $PSHOME 'powershell.exe') -ArgumentList $args2 -WindowStyle Hidden }
+    else { try { Start-Process (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -ArgumentList $args2 -WindowStyle Hidden } catch { $ps.Dispose(); return } }
 
     $ready = $null
     $ar = $ps.BeginWaitForConnection($null, $null)

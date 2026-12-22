@@ -16,6 +16,10 @@ Describe 'Catalog' {
         @($Catalog.tools | Where-Object { $_.category -notin $Catalog.categories.id }).Count | Should -Be 0
         foreach ($c in $Catalog.categories) { @($Catalog.tools | Where-Object category -eq $c.id).Count | Should -BeGreaterThan 0 }
     }
+    It 'uses the same status codes, classes and labels in the web UI' {
+        $js = Get-Content (Join-Path $App 'ui-src\src\i18n.jsx') -Raw -Encoding UTF8
+        foreach ($k in Get-TkStatusCode) { $js | Should -Match ([regex]::Escape("${k}: ['$(Get-TkStatusClass $k)', '$(Get-TkStatusLabel $k 'he')', '$(Get-TkStatusLabel $k 'en')']")) }
+    }
     It 'lists every tool file' {
         $used = $Catalog.tools.file | ForEach-Object { $_.Replace('/', '\').ToLower() }
         $extra = Get-ChildItem (Join-Path $App 'tools') -Recurse -Filter *.ps1 | Where-Object { $_.Name -notlike '_*' } | ForEach-Object { $_.FullName.Substring((Join-Path $App 'tools\').Length).ToLower() } | Where-Object { $_ -notin $used }

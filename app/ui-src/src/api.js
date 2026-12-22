@@ -1,55 +1,53 @@
-// תקשורת עם השרת המקומי (PowerShell). הטוקן מגיע ב-hash של הכתובת ונמחק ממנה מיד.
+// תקשורת עם השרת המקומי (PowerShell).
+// הכתובת מכילה קוד חד-פעמי בלבד. הוא מוחלף מיד בטוקן ונמחק מהכתובת.
 let token = '';
-try {
-  const m = location.hash.match(/t=([A-Za-z0-9]+)/);
-  if (m) {
-    token = m[1];
-    sessionStorage.setItem('tk', token);
-    history.replaceState(null, '', location.pathname);
-  } else {
-    token = sessionStorage.getItem('tk') || '';
-  }
-} catch {
-  /* sessionStorage חסום: נשארים עם מה שיש */
+
+class ApiError extends Error {
+  constructor(code, field = '', detail = '', data = null) { super(code); this.code = code; this.field = field; this.detail = detail; this.data = data; }
 }
 
-export async function api(path, body) {
-  const res = await fetch(path, {
-    method: body ? 'POST' : 'GET',
-    headers: { 'X-Tk-Token': token, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
-  });
+async function call(path, body) {
+  let res;
+  try {
+    res = await fetch(path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'X-Tk-Token': token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch { throw new ApiError('offline'); }
   let data = null;
-  try { data = await res.json(); } catch { /* ריק */ }
-  if (!res.ok) {
-    if (res.status === 401) throw new Error('החיבור לשרת המקומי פג. סגור את החלון ופתח מחדש את Run.cmd.');
-    throw new Error((data && data.error) || `שגיאה ${res.status}`);
-  }
+  try { data = await res.json(); } catch { /* תשובה בלי גוף */ }
+  if (!res.ok) throw new ApiError(data?.error || 'server', data?.field, data?.detail, data);
   return data;
 }
 
-export const hasToken = () => !!token;
-
-// אותו מיפוי מצבים כמו בשרת (Get-TkStatusClass)
-export function statusClass(s) {
-  const v = String(s ?? '');
-  if (/קריטי|נכשל|שגיאה|אין חיבור/.test(v)) return 'crit';
-  if (/אזהרה|לבדוק/.test(v)) return 'warn';
-  if (/תקין|הצליח|בוצע/.test(v)) return 'ok';
-  return '';
+async function connect() {
+  const m = location.hash.match(/^#c=([0-9a-f]+)$/);
+  if (m) {
+    history.replaceState(null, '', location.pathname);
+    token = (await call('/api/session', { code: m[1] })).token;
+    try { sessionStorage.setItem('tk', token); } catch { /* חסום: רענון הדף ידרוש פתיחה מחדש */ }
+    return;
+  }
+  try { token = sessionStorage.getItem('tk') || ''; } catch { /* חסום */ }
 }
 
-export const riskLabel = {
-  read: 'קריאה בלבד',
-  change: 'מבצע שינוי',
-  sensitive: 'מידע רגיש'
-};
+const ready = connect();
+ready.catch(() => {});
 
-export function runOnLabel(tool, target, dc) {
-  switch (tool.runOn) {
-    case 'dc': return `רץ על בקר הדומיין ${dc || ''}`.trim();
-    case 'local': return 'רץ מהמחשב שלך';
-    case 'console': return 'נפתח בחלון נפרד להתחברות ל-Office 365';
-    default: return `רץ על ${target || 'localhost'}`;
+export async function api(path, body) {
+  await ready;
+  return call(path, body);
+}
+
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// הרצה קצרה מחוץ למסך של כלי (בדיקת חיבור ממסך ההגדרות)
+export async function runAndWait(toolId, target, lang) {
+  const { id } = await api('/api/run', { toolId, target, params: {}, lang });
+  for (;;) {
+    await sleep(700);
+    const j = await api(`/api/job?id=${id}`);
+    if (j.state === 'done') { api('/api/forget', { id }).catch(() => {}); return j; }
   }
 }

@@ -24,3 +24,6 @@ app/reports/
 app/qa/qa-*
 app/qa/only.txt
 app/ui-src/node_modules/
+app/config.previous.json
+app/prefs.json
+app/installed.json

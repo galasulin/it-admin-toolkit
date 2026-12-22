@@ -1,102 +1,124 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n.jsx';
 
-function useEscape(onClose) {
+// חלון אחד לכל הדיאלוגים: פוקוס נשאר בפנים, Escape סוגר, והפוקוס חוזר למקום שממנו נפתח
+function Modal({ onClose, className = 'dialog', top = false, children, as: Tag = 'div', ...rest }) {
+  const box = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    const h = e => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [onClose]);
+    const back = document.activeElement;
+    const items = () => [...box.current.querySelectorAll('button, input, select, textarea, a[href]')].filter(x => !x.disabled && x.tabIndex >= 0);
+    (box.current.querySelector('[data-first]') || items()[0])?.focus();
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); close.current(); return; }
+      if (e.key !== 'Tab') return;
+      const l = items();
+      if (!l.length) return;
+      const i = l.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); l[l.length - 1].focus(); }
+      else if (!e.shiftKey && (i === l.length - 1 || i < 0)) { e.preventDefault(); l[0].focus(); }
+    };
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('keydown', key); setTimeout(() => back?.isConnected && back.focus?.({ preventScroll: true })); };
+  }, []);
+  return (
+    <div className={`overlay ${top ? 'top' : ''}`} onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <Tag ref={box} className={className} aria-modal="true" {...rest}>{children}</Tag>
+    </div>
+  );
 }
 
 export function ConfirmDialog({ tool, target, params, onYes, onNo }) {
-  useEscape(onNo);
-  const yes = useRef(null);
-  useEffect(() => { yes.current?.focus(); }, []);
+  const { T, lang } = useLang();
   const sens = tool.risk === 'sensitive';
   const shown = (tool.params || []).filter(p => p.type !== 'credential' && params[p.name]);
+  const val = p => (p.type === 'yesno' ? (params[p.name] === 'yes' ? T('כן', 'Yes') : T('לא', 'No')) : params[p.name]);
   return (
-    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onNo()}>
-      <div className="dialog" data-r={tool.risk} role="alertdialog" aria-modal="true" aria-labelledby="cf-t">
-        <h3 id="cf-t">{sens ? 'להציג מידע רגיש?' : 'להריץ את הפעולה?'}</h3>
-        <p>{sens ? 'התוצאה תופיע על המסך. כדאי לוודא שאף אחד לא רואה אותו.' : 'זו פעולה שמשנה משהו ביעד. כדאי לעבור על מה שיקרה לפני שממשיכים.'}</p>
-        <dl className="kv">
-          <dt>כלי</dt><dd>{tool.title}</dd>
-          <dt>יעד</dt><dd className="mono" style={{ textAlign: 'right' }}>{target}</dd>
-          {shown.map(p => (<Fragment key={p.name}><dt>{p.label}</dt><dd>{params[p.name]}</dd></Fragment>))}
-        </dl>
-        <pre className="actions-list">{tool.actions || tool.desc}</pre>
-        <div className="row">
-          <button className="btn ghost" onClick={onNo}>ביטול</button>
-          <button ref={yes} className={`btn ${sens ? 'sensb' : 'warnb'}`} onClick={onYes}>{sens ? 'הצג' : 'הרץ'}</button>
-        </div>
+    <Modal onClose={onNo} data-r={tool.risk} role="alertdialog" aria-labelledby="cf-t" aria-describedby="cf-d">
+      <h2 id="cf-t">{sens ? T('להציג מידע רגיש?', 'Show sensitive data?') : T('להריץ את הפעולה?', 'Run this action?')}</h2>
+      <p id="cf-d">{sens ? T('התוצאה תופיע על המסך. כדאי לוודא שאף אחד לא רואה אותו.', 'The result will appear on the screen. Make sure nobody else can see it.') : T('זו פעולה שמשנה משהו ביעד. כדאי לעבור על מה שיקרה לפני שממשיכים.', 'This action changes something on the target. Read what will happen before you continue.')}</p>
+      <dl className="kv">
+        <dt>{T('כלי', 'Tool')}</dt><dd>{tool.title[lang]}</dd>
+        <dt>{T('יעד', 'Target')}</dt><dd><bdi className="mono">{target}</bdi></dd>
+        {shown.map(p => (<Fragment key={p.name}><dt>{p.label[lang]}</dt><dd><bdi>{val(p)}</bdi></dd></Fragment>))}
+      </dl>
+      <pre className="actions-list">{(tool.actions || tool.desc)[lang]}</pre>
+      <div className="row">
+        <button className="btn ghost" onClick={onNo}>{T('ביטול', 'Cancel')}</button>
+        <button data-first className={`btn ${sens ? 'sensb' : 'warnb'}`} onClick={onYes}>{sens ? T('הצג', 'Show') : T('הרץ', 'Run')}</button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
 export function CredDialog({ current, onSave, onClear, onClose }) {
-  useEscape(onClose);
+  const { T } = useLang();
   const [u, setU] = useState('');
   const [p, setP] = useState('');
   return (
-    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <form className="dialog" role="dialog" aria-modal="true" aria-labelledby="cr-t" onSubmit={e => { e.preventDefault(); if (u) onSave(u, p); }}>
-        <h3 id="cr-t">הרצה מרחוק עם משתמש אחר</h3>
-        <p>{current ? `כרגע מריץ כ-${current}.` : 'כרגע מריץ כמשתמש שפתח את הכלי.'} הסיסמה נשמרת רק בזיכרון של הכלי עד שהוא נסגר.</p>
-        <div className="field"><label htmlFor="cu">משתמש</label><input id="cu" className="input ltr" autoFocus value={u} onChange={e => setU(e.target.value)} placeholder="DOMAIN\admin" autoComplete="off" /></div>
-        <div className="field"><label htmlFor="cp">סיסמה</label><input id="cp" className="input ltr" type="password" value={p} onChange={e => setP(e.target.value)} autoComplete="off" /></div>
-        <div className="row">
-          {current && <button type="button" className="btn ghost" onClick={onClear}>חזרה למשתמש הנוכחי</button>}
-          <button type="button" className="btn" onClick={onClose}>ביטול</button>
-          <button type="submit" className="btn primary" disabled={!u}>שמור</button>
-        </div>
-      </form>
-    </div>
+    <Modal as="form" onClose={onClose} role="dialog" aria-labelledby="cr-t" onSubmit={e => { e.preventDefault(); if (u) onSave(u, p); }}>
+      <h2 id="cr-t">{T('הרצה מרחוק עם משתמש אחר', 'Run remotely as another user')}</h2>
+      <p>{current ? T(`כרגע מריץ כ-${current}.`, `Now running as ${current}.`) : T('כרגע מריץ כמשתמש שפתח את הכלי.', 'Now running as the user who opened the toolkit.')} {T('הסיסמה נשמרת רק בזיכרון של הכלי עד שהוא נסגר.', 'The password is kept only in memory until the toolkit closes.')}</p>
+      <div className="field"><label htmlFor="cu">{T('משתמש', 'User')}</label><input id="cu" className="input ltr" value={u} onChange={e => setU(e.target.value)} placeholder="DOMAIN\user" autoComplete="off" /></div>
+      <div className="field"><label htmlFor="cp">{T('סיסמה', 'Password')}</label><input id="cp" className="input ltr" type="password" value={p} onChange={e => setP(e.target.value)} autoComplete="off" /></div>
+      <div className="row">
+        {current && <button type="button" className="btn ghost" onClick={onClear}>{T('חזרה למשתמש הנוכחי', 'Back to the current user')}</button>}
+        <button type="button" className="btn" onClick={onClose}>{T('ביטול', 'Cancel')}</button>
+        <button type="submit" className="btn primary" disabled={!u}>{T('שמור', 'Save')}</button>
+      </div>
+    </Modal>
   );
 }
 
 export function SimpleConfirm({ title, text, yes, onYes, onNo }) {
-  useEscape(onNo);
+  const { T } = useLang();
   return (
-    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onNo()}>
-      <div className="dialog" data-r="sensitive" role="alertdialog" aria-modal="true">
-        <h3>{title}</h3>
-        <p>{text}</p>
-        <div className="row">
-          <button className="btn ghost" onClick={onNo}>ביטול</button>
-          <button className="btn sensb" autoFocus onClick={onYes}>{yes}</button>
-        </div>
+    <Modal onClose={onNo} data-r="sensitive" role="alertdialog" aria-labelledby="sc-t" aria-describedby="sc-d">
+      <h2 id="sc-t">{title}</h2>
+      <p id="sc-d">{text}</p>
+      <div className="row">
+        <button className="btn ghost" data-first onClick={onNo}>{T('ביטול', 'Cancel')}</button>
+        <button className="btn sensb" onClick={onYes}>{yes}</button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
-export function Palette({ tools, onPick, onClose }) {
-  useEscape(onClose);
+// חיפוש בשתי השפות, כל מילה בנפרד: "printer fix" ו"מדפסת תיקון" מוצאים את אותו כלי
+export function matchTool(t, q, cats) {
+  const c = cats.find(x => x.id === t.category);
+  const hay = `${t.title.he} ${t.title.en} ${t.desc.he} ${t.desc.en} ${c.he} ${c.en} ${t.id}`.toLowerCase();
+  return q.trim().toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+
+export function Palette({ boot, onPick, onClose }) {
+  const { T, lang } = useLang();
   const [q, setQ] = useState('');
   const [i, setI] = useState(0);
-  const s = q.trim();
-  const list = (s ? tools.filter(t => t.title.includes(s) || t.desc.includes(s) || t.category.includes(s) || t.id.includes(s.toLowerCase())) : tools).slice(0, 40);
+  const listRef = useRef(null);
+  const list = boot.tools.filter(t => matchTool(t, q, boot.categories)).slice(0, 40);
+  useEffect(() => { listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); }, [i]);
   const key = e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setI(x => Math.min(list.length - 1, x + 1)); }
     if (e.key === 'ArrowUp') { e.preventDefault(); setI(x => Math.max(0, x - 1)); }
     if (e.key === 'Enter' && list[i]) onPick(list[i].id);
   };
+  const title = T('חיפוש כלי', 'Find a tool');
   return (
-    <div className="overlay top" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label="חיפוש כלי">
-        <input autoFocus value={q} onChange={e => { setQ(e.target.value); setI(0); }} onKeyDown={key} placeholder="מה צריך לעשות? למשל: נעול, גיבוי, מדפסת" />
-        <ul className="pal-list" role="listbox">
-          {list.map((t, n) => (
-            <li key={t.id} className="pal-item" role="option" aria-selected={n === i} onMouseEnter={() => setI(n)} onClick={() => onPick(t.id)}>
-              <span className="risk-dot" data-r={t.risk} />
-              <span>{t.title}<span className="d">{t.desc}</span></span>
-              <span className="c">{t.category}</span>
-            </li>
-          ))}
-          {list.length === 0 && <li className="empty">אין כלי שמתאים</li>}
-        </ul>
-      </div>
-    </div>
+    <Modal onClose={onClose} top className="palette" role="dialog" aria-label={title}>
+      <input value={q} onChange={e => { setQ(e.target.value); setI(0); }} onKeyDown={key} placeholder={T('מה צריך לעשות? למשל: נעול, גיבוי, מדפסת', 'What do you need? For example: locked, backup, printer')}
+             role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label={title} aria-activedescendant={list[i] ? `pal-${list[i].id}` : undefined} />
+      <ul className="pal-list" id="pal-list" role="listbox" aria-label={title} ref={listRef}>
+        {list.map((t, n) => (
+          <li key={t.id} id={`pal-${t.id}`} className="pal-item" role="option" aria-selected={n === i} onMouseMove={() => setI(n)} onClick={() => onPick(t.id)}>
+            <span className="risk-dot" data-r={t.risk} />
+            <span>{t.title[lang]}<span className="d">{t.desc[lang]}</span></span>
+            <span className="c">{boot.categories.find(c => c.id === t.category)[lang]}</span>
+          </li>
+        ))}
+      </ul>
+      {list.length === 0 && <div className="empty" role="status">{T('אין כלי שמתאים', 'No tool matches')}</div>}
+    </Modal>
   );
 }

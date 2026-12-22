@@ -1,81 +1,82 @@
 ﻿#Requires -Version 5.1
-# ארגז כלים IT - חלון ראשי
-# הפעלה: Run.cmd (מריץ כמנהל עם ExecutionPolicy Bypass לתהליך הזה בלבד)
-
+# ארגז כלים IT · חלון קלאסי (WPF), למקרה שהממשק הראשי לא עולה
+# הפעלה: Run-Classic.cmd
+param(
+    [ValidateSet('', 'he', 'en')][string]$Lang = '',
+    [switch]$NoElevate,
+    [string]$DataRoot = '',
+    [string]$SelfTest = ''    # בדיקה אוטומטית: בונה את החלון, עובר על כל הכלים, שומר תמונה בנתיב הזה ויוצא
+)
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# --- הרצה כמנהל ---
 $pr = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
+if (-not $NoElevate -and -not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    $a = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""; if ($Lang) { $a += " -Lang $Lang" }
+    Start-Process (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -ArgumentList $a
     return
 }
 
-Get-ChildItem $Root -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic
 trap {
-    [System.Windows.MessageBox]::Show("שגיאה בהפעלת הכלי:`n`n$($_.Exception.Message)`n`n$($_.InvocationInfo.PositionMessage)", 'ארגז כלים IT', 'OK', 'Error', 'OK', 'RtlReading') | Out-Null
+    if ($SelfTest) { Write-Error $_; exit 1 }
+    [System.Windows.MessageBox]::Show("$($_.Exception.Message)`n`n$($_.InvocationInfo.PositionMessage)", 'IT Toolkit', 'OK', 'Error') | Out-Null
     break
 }
+Get-ChildItem (Join-Path $Root 'modules'), (Join-Path $Root 'tools') -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 Import-Module (Join-Path $Root 'modules\Toolkit.Core.psm1') -Force
+if (-not $DataRoot) { $DataRoot = Get-TkDataRoot $Root }
+if (-not $Lang) { $Lang = (Get-TkPref -DataRoot $DataRoot).lang }
+if (-not $Lang) { $Lang = 'he' }
+function T($he, $en) { if ($Lang -eq 'en') { $en } else { $he } }
 
-$Config  = Get-TkConfig -Root $Root
+$ConfigState = Get-TkConfig -DataRoot $DataRoot
+$Config  = $ConfigState.config
 $Catalog = Get-TkCatalog -Root $Root
 
-[xml]$xaml = Get-Content (Join-Path $Root 'ui\MainWindow.xaml') -Raw -Encoding UTF8
+# הטקסטים הקבועים בחלון כתובים בעברית ב-XAML ומוחלפים כאן
+$english = [ordered]@{
+    'ייצוא לאקסל (CSV)' = 'Export to Excel (CSV)'; 'ייצוא דוח HTML' = 'Export HTML report'; 'תיקיית לוגים ודוחות' = 'Reports folder'
+    'פתיחת שולחן עבודה מרוחק ליעד' = 'Open Remote Desktop to the target'; 'Computer Management מול היעד' = 'Computer Management for the target'
+    'בחר כלי מהרשימה' = 'Choose a tool from the list'; 'ארגז כלים IT' = 'IT Toolkit'; 'בדוק חיבור' = 'Test connection'; 'ניהול מחשב' = 'Manage'
+    'הרשאות...' = 'Run as...'; 'משתמש נוכחי' = 'Current user'; 'חיפוש כלי' = 'Find a tool'; 'יעד:' = 'Target:'; 'הרץ' = 'Run'; 'עצור' = 'Stop'; 'העתק' = 'Copy'; 'מוכן' = 'Ready'
+}
+$x = Get-Content (Join-Path $Root 'ui\MainWindow.xaml') -Raw -Encoding UTF8
+if ($Lang -eq 'en') { $x = $x.Replace('FlowDirection="RightToLeft"', 'FlowDirection="LeftToRight"'); foreach ($k in $english.Keys) { $x = $x.Replace($k, $english[$k]) } }
+[xml]$xaml = $x
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $ui = @{}
-foreach ($n in 'txtTitle','txtSubtitle','cmbTarget','btnTest','btnRdp','btnMgmt','btnCred','txtCred','txtSearch','tvTools','txtToolTitle','txtToolDesc',
-               'bdRisk','txtRisk','txtRunOn','btnRun','btnStop','btnHtml','btnCsv','btnCopy','btnLogs','dgResults','txtLog','pbBusy','txtStatus') {
-    $ui[$n] = $win.FindName($n)
-}
+foreach ($n in 'txtTitle', 'txtSubtitle', 'cmbTarget', 'btnTest', 'btnRdp', 'btnMgmt', 'btnCred', 'txtCred', 'txtSearch', 'tvTools', 'txtToolTitle', 'txtToolDesc',
+               'bdRisk', 'txtRisk', 'txtRunOn', 'btnRun', 'btnStop', 'btnHtml', 'btnCsv', 'btnCopy', 'btnLogs', 'dgResults', 'txtLog', 'pbBusy', 'txtStatus') { $ui[$n] = $win.FindName($n) }
 
-$script:Tool = $null
-$script:Job = $null
-$script:JobMeta = $null
-$script:Cred = $null
-$script:Rows = $null
-$script:RowsTitle = ''
-
+$script:Tool = $null; $script:Job = $null; $script:JobMeta = $null; $script:Cred = $null; $script:Table = $null; $script:Status = 'OK'; $script:Errors = @()
 $brush = { param($hex) (New-Object System.Windows.Media.BrushConverter).ConvertFromString($hex) }
 
-function Add-UiLog([string]$m) {
-    $ui.txtLog.AppendText(('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m) + "`r`n")
-    $ui.txtLog.ScrollToEnd()
-}
-
+function Add-UiLog([string]$m) { $ui.txtLog.AppendText("$(Get-Date -Format 'HH:mm:ss')  $m`r`n"); $ui.txtLog.ScrollToEnd() }
 function Show-Msg([string]$text, [string]$icon = 'Information', [string]$buttons = 'OK') {
-    [System.Windows.MessageBox]::Show($win, $text, 'ארגז כלים IT', $buttons, $icon, 'None', 'RtlReading')
+    [System.Windows.MessageBox]::Show($win, $text, (T 'ארגז כלים IT' 'IT Toolkit'), $buttons, $icon, 'None', $(if ($Lang -eq 'en') { 'None' } else { 'RtlReading' }))
 }
 
 # --- כותרת ויעדים ---
-$ui.txtTitle.Text = 'ארגז כלים IT · ' + $Config.OrgName
-$ui.txtSubtitle.Text = "מחובר כ: $env:USERDOMAIN\$env:USERNAME · מחשב: $env:COMPUTERNAME"
-[void]$ui.cmbTarget.Items.Add('localhost')
-foreach ($s in @($Config.Servers)) { if ($s.Name) { [void]$ui.cmbTarget.Items.Add($s.Name) } }
-if ($Config.DomainController -and -not ($ui.cmbTarget.Items -contains $Config.DomainController)) { [void]$ui.cmbTarget.Items.Add($Config.DomainController) }
-foreach ($t in @($Config.Targets)) { if ($t -and -not ($ui.cmbTarget.Items -contains $t)) { [void]$ui.cmbTarget.Items.Add($t) } }
+$ui.txtTitle.Text = (@((T 'ארגז כלים IT' 'IT Toolkit'), "$($Config.OrgName)") | Where-Object { $_ }) -join ' · '
+$ui.txtSubtitle.Text = (T 'מחובר כ: ' 'Signed in as: ') + "$env:USERDOMAIN\$env:USERNAME · $env:COMPUTERNAME · v$(Get-TkVersion $Root)"
+$targets = @('localhost') + @($Config.Servers | ForEach-Object { "$($_.Name)" }) + @("$($Config.DomainController)") + @($Config.Targets) | Where-Object { $_ } | Select-Object -Unique
+foreach ($t in $targets) { [void]$ui.cmbTarget.Items.Add("$t") }
 $ui.cmbTarget.Text = 'localhost'
 
 # --- עץ הכלים ---
-function Update-ToolTree([string]$filter) {
+function Show-ToolTree([string]$filter) {
     $ui.tvTools.Items.Clear()
     foreach ($cat in $Catalog.categories) {
-        $tools = @($Catalog.tools | Where-Object { $_.category -eq $cat })
-        if ($filter) { $tools = @($tools | Where-Object { $_.title -like "*$filter*" -or $_.desc -like "*$filter*" -or $_.id -like "*$filter*" }) }
+        $tools = @($Catalog.tools | Where-Object { $_.category -eq $cat.id })
+        if ($filter) { $w = [System.Management.Automation.WildcardPattern]::Escape($filter); $tools = @($tools | Where-Object { "$($_.title.he) $($_.title.en) $($_.desc.he) $($_.desc.en) $($_.id)" -like "*$w*" }) }
         if ($tools.Count -eq 0) { continue }
         $node = New-Object System.Windows.Controls.TreeViewItem
-        $node.Header = "$cat  ($($tools.Count))"
-        $node.FontWeight = 'SemiBold'
-        $node.IsExpanded = [bool]$filter -or ($cat -eq $Catalog.categories[0])
+        $node.Header = "$($cat.$Lang)  ($($tools.Count))"; $node.FontWeight = 'SemiBold'
+        $node.IsExpanded = [bool]$filter -or ($cat.id -eq $Catalog.categories[0].id)
         foreach ($t in $tools) {
             $leaf = New-Object System.Windows.Controls.TreeViewItem
-            $mark = ''
-            if ($t.risk -eq 'change') { $mark = '  ✎' } elseif ($t.risk -eq 'sensitive') { $mark = '  🔒' }
-            $leaf.Header = $t.title + $mark
-            $leaf.Tag = $t.id
-            $leaf.FontWeight = 'Normal'
-            $leaf.Padding = '2,3'
+            $mark = ''; if ($t.risk -eq 'change') { $mark = '  ✎' } elseif ($t.risk -eq 'sensitive') { $mark = '  🔒' }
+            $leaf.Header = $t.title.$Lang + $mark; $leaf.Tag = $t.id; $leaf.FontWeight = 'Normal'; $leaf.Padding = '2,3'
             [void]$node.Items.Add($leaf)
         }
         [void]$ui.tvTools.Items.Add($node)
@@ -84,236 +85,188 @@ function Update-ToolTree([string]$filter) {
 
 function Select-Tool($tool) {
     $script:Tool = $tool
-    $ui.txtToolTitle.Text = $tool.title
-    $ui.txtToolDesc.Text = $tool.desc
+    $ui.txtToolTitle.Text = $tool.title.$Lang; $ui.txtToolDesc.Text = $tool.desc.$Lang
     switch ($tool.risk) {
-        'change'    { $ui.txtRisk.Text = 'מבצע שינוי · יבקש אישור';           $ui.bdRisk.Background = (& $brush '#FFE7C2') }
-        'sensitive' { $ui.txtRisk.Text = 'מידע רגיש · מוצג רק על המסך';       $ui.bdRisk.Background = (& $brush '#F3D9FA') }
-        default     { $ui.txtRisk.Text = 'קריאה בלבד · לא משנה כלום';        $ui.bdRisk.Background = (& $brush '#D7F2DF') }
+        'change'    { $ui.txtRisk.Text = (T 'מבצע שינוי · יבקש אישור' 'Makes a change · asks for confirmation'); $ui.bdRisk.Background = (& $brush '#FFE7C2') }
+        'sensitive' { $ui.txtRisk.Text = (T 'מידע רגיש · מוצג רק על המסך' 'Sensitive data · shown on screen only'); $ui.bdRisk.Background = (& $brush '#F3D9FA') }
+        default     { $ui.txtRisk.Text = (T 'קריאה בלבד · לא משנה כלום' 'Read only · changes nothing'); $ui.bdRisk.Background = (& $brush '#D7F2DF') }
     }
     switch ($tool.runOn) {
-        'dc'    { $ui.txtRunOn.Text = "רץ על: בקר הדומיין ($($Config.DomainController))" }
-        'local'   { $ui.txtRunOn.Text = 'רץ מ: המחשב הזה' }
-        'console' { $ui.txtRunOn.Text = 'רץ מ: המחשב הזה, בחלון נפרד להתחברות ל-Office 365' }
-        default   { $ui.txtRunOn.Text = 'רץ על: היעד שנבחר למעלה' }
+        'dc'      { $ui.txtRunOn.Text = (T "רץ על: בקר הדומיין ($($Config.DomainController))" "Runs on: the domain controller ($($Config.DomainController))") }
+        'local'   { $ui.txtRunOn.Text = (T 'רץ מ: המחשב הזה' 'Runs from: this computer') }
+        'console' { $ui.txtRunOn.Text = (T 'רץ מ: המחשב הזה, בחלון נפרד להתחברות ל-Office 365' 'Runs from: this computer, in a separate window to sign in to Office 365') }
+        default   { $ui.txtRunOn.Text = (T 'רץ על: היעד שנבחר למעלה' 'Runs on: the target chosen above') }
     }
     $ui.btnRun.IsEnabled = ($null -eq $script:Job)
 }
+function Find-Tool($id) { $Catalog.tools | Where-Object { $_.id -eq $id } | Select-Object -First 1 }
 
-$ui.tvTools.Add_SelectedItemChanged({
-    $sel = $ui.tvTools.SelectedItem
-    if ($sel -and $sel.Tag) {
-        $t = $Catalog.tools | Where-Object { $_.id -eq $sel.Tag } | Select-Object -First 1
-        if ($t) { Select-Tool $t }
-    }
-})
-$ui.txtSearch.Add_TextChanged({ Update-ToolTree $ui.txtSearch.Text.Trim() })
+$ui.tvTools.Add_SelectedItemChanged({ $s = $ui.tvTools.SelectedItem; if ($s -and $s.Tag) { $t = Find-Tool $s.Tag; if ($t) { Select-Tool $t } } })
+$ui.txtSearch.Add_TextChanged({ Show-ToolTree $ui.txtSearch.Text.Trim() })
 
 # --- הרצה ---
-function Get-ToolTarget($tool) {
-    switch ($tool.runOn) {
-        'dc'    { return "$($Config.DomainController)" }
-        'local'   { return 'localhost' }
-        'console' { return 'Office 365' }
-        default {
-            $t = "$($ui.cmbTarget.Text)".Trim()
-            if (-not $t) { $t = 'localhost' }
-            return $t
-        }
-    }
-}
-
 function Invoke-SelectedTool($tool) {
-    if ($script:Job) { Show-Msg 'כלי אחר עדיין רץ. חכה שיסתיים או לחץ "עצור".' 'Warning'; return }
-    $target = Get-ToolTarget $tool
-    if ($tool.runOn -eq 'dc' -and -not $target) { Show-Msg 'לא הוגדר DomainController בקובץ config.json.' 'Warning'; return }
+    $title = $tool.title.$Lang
+    if ($script:Job) { Show-Msg (T 'כלי אחר עדיין רץ. מחכים שיסתיים או לוחצים "עצור".' 'Another tool is still running. Wait for it to finish or press "Stop".') 'Warning'; return }
+    $asked = "$($ui.cmbTarget.Text)".Trim()
+    if ($asked -and -not (Test-TkTargetName $asked)) { Show-Msg (T 'שם היעד לא תקין. מותר שם מחשב או כתובת, בלי רווחים.' 'The target name is not valid. Use a computer name or address without spaces.') 'Warning'; return }
+    $target = Get-TkTarget $Config $tool $asked
+    if ($tool.runOn -eq 'dc' -and -not $target) { Show-Msg (T 'לא הוגדר בקר דומיין. מוסיפים אותו במסך ההגדרות של הממשק הראשי.' 'No domain controller is set. Add it in the settings screen of the main window.') 'Warning'; return }
 
-    # פרמטרים
     $p = @{}
     foreach ($par in @($tool.params)) {
         if (-not $par) { continue }
+        $label = $par.label.$Lang
         if ($par.type -eq 'credential') {
-            $c = Get-Credential -Message $par.label
-            if (-not $c) { Add-UiLog "בוטל: $($tool.title)"; return }
-            $p[$par.name] = $c
-            continue
+            $c = Get-Credential -Message $label
+            if (-not $c) { Add-UiLog ((T 'בוטל: ' 'Cancelled: ') + $title); return }
+            $p[$par.name] = $c; continue
         }
-        $v = [Microsoft.VisualBasic.Interaction]::InputBox($par.label, $tool.title, "$($par.default)")
-        if ($par.required -and [string]::IsNullOrWhiteSpace($v)) { Add-UiLog "בוטל: $($tool.title)"; return }
-        $p[$par.name] = $v.Trim()
+        if ($par.type -eq 'yesno') {
+            $a = Show-Msg $label 'Question' 'YesNoCancel'
+            if ("$a" -eq 'Cancel') { Add-UiLog ((T 'בוטל: ' 'Cancelled: ') + $title); return }
+            $p[$par.name] = $(if ("$a" -eq 'Yes') { 'yes' } else { 'no' }); continue
+        }
+        $v = "$([Microsoft.VisualBasic.Interaction]::InputBox($label, $title, "$($par.default)"))".Trim()
+        if ($par.required -and -not $v) { Add-UiLog ((T 'בוטל: ' 'Cancelled: ') + $title); return }
+        if ($v -and $par.type -eq 'number' -and $v -notmatch '\A\d{1,6}\z') { Show-Msg (T "צריך מספר שלם: $label" "A whole number is needed: $label") 'Warning'; return }
+        $p[$par.name] = $v
     }
-    if ($tool.id -eq 'net-test' -and -not $p['Hosts']) { $p['Hosts'] = "$($ui.cmbTarget.Text)".Trim() }
-    if ($tool.id -eq 'net-winrm') { $p['Target'] = "$($ui.cmbTarget.Text)".Trim() }
+    $shown = Get-TkUserParam $tool $p
+    Add-TkConfigParam -Config $Config -Tool $tool -Target $target -Requested $asked -Params $p -Lang $Lang
 
-    # הגדרות מתוך config
-    $p['DiskWarn'] = [int]$Config.DiskWarnPercent
-    $p['DiskCrit'] = [int]$Config.DiskCriticalPercent
-    $p['SqlMaxHours'] = [int]$Config.SqlFullBackupMaxHours
-    $srv = Get-TkServer $Config $target
-    if ($srv) {
-        if ($srv.SqlInstances) { $p['Instances'] = @($srv.SqlInstances) }
-        if ($srv.SqlDatabases) { $p['Databases'] = @($srv.SqlDatabases) }
-        if ($srv.SqlIgnoreDatabases) { $p['IgnoreDatabases'] = @($srv.SqlIgnoreDatabases) }
-    }
-    if ($Config.DefenderIgnoreThreats) { $p['IgnoreThreats'] = @($Config.DefenderIgnoreThreats) }
-    if ($Config.VirusTotalApiKey) { $p['_VtKey'] = "$($Config.VirusTotalApiKey)" }
-    if ($Config.StandardApps) { $p['StandardApps'] = @($Config.StandardApps) }
-
-    # אישור לפני שינוי / מידע רגיש
-    if ($tool.risk -eq 'change' -or $tool.risk -eq 'sensitive') {
-        $pp = (@($p.Keys | Where-Object { -not "$_".StartsWith('_') -and @('DiskWarn','DiskCrit','SqlMaxHours','Instances','Databases','StandardApps') -notcontains $_ } |
-                ForEach-Object { if ($p[$_] -is [System.Management.Automation.PSCredential]) { "$_ = $($p[$_].UserName)" } else { "$_ = $($p[$_])" } }) -join "`n")
-        $what = $tool.actions
-        if (-not $what) { $what = $tool.desc }
-        $head = 'לבצע את הפעולה?'
-        if ($tool.risk -eq 'sensitive') { $head = 'הכלי יציג מידע רגיש על המסך. לוודא שאף אחד לא רואה את המסך שלך.' }
-        $msg = "$head`n`nכלי: $($tool.title)`nיעד: $target`n`nמה יקרה:`n$what"
-        if ($pp) { $msg += "`n`nפרמטרים:`n$pp" }
-        if ((Show-Msg $msg 'Warning' 'YesNo') -ne 'Yes') { Add-UiLog "בוטל על ידך: $($tool.title)"; return }
+    if ($tool.risk -ne 'read') {
+        $what = $tool.desc.$Lang; if ($tool.actions) { $what = $tool.actions.$Lang }
+        $head = (T 'לבצע את הפעולה?' 'Run this action?')
+        if ($tool.risk -eq 'sensitive') { $head = (T 'הכלי יציג מידע רגיש על המסך. כדאי לוודא שאף אחד לא רואה אותו.' 'The tool shows sensitive data on the screen. Make sure nobody else can see it.') }
+        $msg = "$head`n`n" + (T 'כלי: ' 'Tool: ') + $title + "`n" + (T 'יעד: ' 'Target: ') + $target + "`n`n" + (T 'מה יקרה:' 'What will happen:') + "`n$what"
+        if ($shown.Count) { $msg += "`n`n" + (@($shown.Keys | ForEach-Object { "$_ = $($shown[$_])" }) -join "`n") }
+        if ("$(Show-Msg $msg 'Warning' 'YesNo')" -ne 'Yes') { Add-UiLog ((T 'בוטל: ' 'Cancelled: ') + $title); return }
     }
 
-    try {
-        $script:Job = Start-TkTool -Root $Root -Tool $tool -Target $target -Params $p -Credential $script:Cred
-    } catch {
-        Add-UiLog "שגיאה בהפעלה: $($_.Exception.Message)"; return
-    }
-    $script:JobMeta = @{ Tool = $tool; Target = $target; Params = $p; Start = Get-Date }
-    $ui.btnRun.IsEnabled = $false; $ui.btnStop.IsEnabled = $true
-    $ui.pbBusy.Visibility = 'Visible'
-    $ui.txtStatus.Text = "רץ: $($tool.title) על $target ..."
-    Add-UiLog "התחלה: $($tool.title) → $target"
+    try { $script:Job = Start-TkTool -Root $Root -DataRoot $DataRoot -Tool $tool -Target $target -Params $p -Credential $script:Cred }
+    catch { Add-UiLog ((T 'שגיאה בהפעלה: ' 'Could not start: ') + $_.Exception.Message); return }
+    $script:JobMeta = @{ Tool = $tool; Target = $target; Shown = $shown; Start = Get-Date }
+    $ui.btnRun.IsEnabled = $false; $ui.btnStop.IsEnabled = $true; $ui.pbBusy.Visibility = 'Visible'
+    Add-UiLog ((T 'התחלה: ' 'Started: ') + "$title → $target")
     $timer.Start()
 }
+
+function Complete-Run {
+    $meta = $script:JobMeta
+    $r = Receive-TkJob $script:Job; $script:Job = $null
+    $t = ConvertTo-TkTable $r.output $Lang
+    $script:Table = $t; $script:Errors = $r.errors
+    $script:Status = Get-TkRunStatus -JobState $r.state -ErrorCount $r.errors.Count -Codes $t.codes -RowCount $t.data.Count
+    $meta.Secret = $meta.Tool.risk -eq 'sensitive' -or $t.secretCols.Count -gt 0
+    # DataTable מציג את כל העמודות, גם כשהן לא מופיעות בשורה הראשונה
+    $dt = New-Object System.Data.DataTable
+    foreach ($c in $t.columns) { $n = $c; $k = 2; while ($dt.Columns.Contains($n)) { $n = "$c ($k)"; $k++ }; [void]$dt.Columns.Add($n) }
+    for ($i = 0; $i -lt $t.data.Count; $i++) {
+        $row = $dt.NewRow()
+        for ($c = 0; $c -lt $t.columns.Count; $c++) { $v = $t.data[$i][$c]; if ($c -eq $t.statusCol) { $v = Get-TkStatusLabel $v $Lang }; $row[$c] = "$v" }
+        $dt.Rows.Add($row)
+    }
+    [void]$dt.Columns.Add('__class'); for ($i = 0; $i -lt $t.data.Count; $i++) { $dt.Rows[$i]['__class'] = Get-TkStatusClass $t.codes[$i] }
+    $ui.dgResults.ItemsSource = $dt.DefaultView
+    $has = $t.data.Count -gt 0
+    $ui.btnHtml.IsEnabled = $has; $ui.btnCsv.IsEnabled = $has; $ui.btnCopy.IsEnabled = $has
+    $ui.btnRun.IsEnabled = $true; $ui.btnStop.IsEnabled = $false; $ui.pbBusy.Visibility = 'Collapsed'
+    foreach ($e in $r.errors) { Add-UiLog ((T 'שגיאה: ' 'Error: ') + $e) }
+    if (($r.errors -join ' ') -match 'WinRM|WS-Management|cannot connect|לא ניתן להתחבר|Access is denied|הגישה נדחתה') { Add-UiLog (T '"בדוק חיבור" על היעד מראה מה חוסם.' '"Test connection" on the target shows what blocks it.') }
+    $word = switch ($script:Status) { 'OK' { T 'הצליח' 'Succeeded' } 'PARTIAL' { T 'חלקי: חלק מהפעולה נכשל' 'Partial: some of it failed' } 'FAILED' { T 'נכשל' 'Failed' } default { T 'נעצר' 'Stopped' } }
+    $done = "$($meta.Tool.title.$Lang) · $word · " + (T "$($t.data.Count) שורות" "$($t.data.Count) rows")
+    Add-UiLog $done; $ui.txtStatus.Text = $done
+    try {
+        $saved = Save-TkAutoReport -DataRoot $DataRoot -ToolId $meta.Tool.id -Table $t -Status $script:Status -Errors $r.errors
+        if ($saved) { Add-UiLog ((T 'נשמר: ' 'Saved: ') + $saved) }
+        Write-TkLog -DataRoot $DataRoot -ToolId $meta.Tool.id -Target $meta.Target -UserParams $meta.Shown -Status $script:Status -Rows $t.data.Count -ErrorText ($r.errors -join ' ')
+        Add-TkHistory -DataRoot $DataRoot -ToolId $meta.Tool.id -Target $meta.Target -UserParams $meta.Shown -Status $script:Status -Rows $t.data.Count
+    } catch { Add-UiLog ((T 'הלוג לא נכתב: ' 'The log was not written: ') + $_.Exception.Message) }
+    if ($meta.Secret) { $secretTimer.Stop(); $secretTimer.Start() }
+}
+
+function Clear-Result {
+    $script:Table = $null; $ui.dgResults.ItemsSource = $null
+    foreach ($b in 'btnHtml', 'btnCsv', 'btnCopy') { $ui[$b].IsEnabled = $false }
+}
+$secretTimer = New-Object System.Windows.Threading.DispatcherTimer
+$secretTimer.Interval = [TimeSpan]::FromMinutes(5)
+$secretTimer.Add_Tick({ $secretTimer.Stop(); if ($script:JobMeta.Secret -and -not $script:Job) { Clear-Result; Add-UiLog (T 'התוצאה הרגישה נמחקה מהמסך אחרי חמש דקות.' 'The sensitive result was cleared after five minutes.') } })
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(500)
 $timer.Add_Tick({
-    $j = $script:Job
-    if (-not $j) { $timer.Stop(); return }
-    if ($j.State -in 'Running', 'NotStarted') {
+    if (-not $script:Job) { $timer.Stop(); return }
+    if ("$($script:Job.State)" -in 'Running', 'NotStarted') {
         $sec = [int]((Get-Date) - $script:JobMeta.Start).TotalSeconds
-        $ui.txtStatus.Text = "רץ: $($script:JobMeta.Tool.title) על $($script:JobMeta.Target) ... ($sec שניות)"
+        $ui.txtStatus.Text = "$($script:JobMeta.Tool.title.$Lang) → $($script:JobMeta.Target) ... " + (T "$sec שניות" "$sec seconds")
         return
     }
     $timer.Stop()
-    $meta = $script:JobMeta
-    $out = Receive-Job $j -ErrorAction SilentlyContinue -ErrorVariable jobErr
-    $errText = ''
-    foreach ($cj in $j.ChildJobs) { foreach ($e in $cj.Error) { $errText += $e.ToString() + ' ' } }
-    foreach ($e in @($jobErr)) { if ($e) { $errText += $e.ToString() + ' ' } }
-    if ($j.State -eq 'Failed' -and $j.ChildJobs[0].JobStateInfo.Reason) { $errText += $j.ChildJobs[0].JobStateInfo.Reason.Message }
-    $state = "$($j.State)"
-    Remove-Job $j -Force -ErrorAction SilentlyContinue
-    $script:Job = $null
-
-    $rows = ConvertTo-TkRows $out
-    $script:Rows = $rows
-    $script:RowsTitle = "$($meta.Tool.title) · $($meta.Target)"
-    $ui.dgResults.ItemsSource = $null
-    $ui.dgResults.ItemsSource = $rows
-    $has = ($rows.Count -gt 0)
-    $ui.btnHtml.IsEnabled = $has; $ui.btnCsv.IsEnabled = $has; $ui.btnCopy.IsEnabled = $has
-    $ui.btnRun.IsEnabled = $true; $ui.btnStop.IsEnabled = $false
-    $ui.pbBusy.Visibility = 'Collapsed'
-
-    $dur = [int]((Get-Date) - $meta.Start).TotalSeconds
-    if ($errText.Trim()) {
-        $hint = ''
-        if ($errText -match 'WinRM|WS-Management|cannot connect|לא ניתן להתחבר|Access is denied|הגישה נדחתה') {
-            $hint = ' · טיפ: הרץ "בדוק חיבור" על היעד כדי לראות מה חוסם.'
-        }
-        Add-UiLog "שגיאה: $($errText.Trim())$hint"
-    }
-    $status = 'OK'; if ($state -eq 'Failed' -or ($errText.Trim() -and -not $has)) { $status = 'FAILED' } elseif ($state -eq 'Stopped') { $status = 'STOPPED' }
-    Add-UiLog ("סיום: {0} · {1} שורות · {2} שניות · {3}" -f $meta.Tool.title, $rows.Count, $dur, $status)
-    $ui.txtStatus.Text = "הסתיים: $($meta.Tool.title) ($($rows.Count) שורות)"
-    try { Write-TkLog -Root $Root -ToolId $meta.Tool.id -Target $meta.Target -Params $meta.Params -Status $status -Rows $rows.Count -ErrorText $errText } catch {}
-    # שמירה אוטומטית לדוחות
-    if ($has -and $meta.Tool.id -eq 'rep-daily') {
-        $path = Join-Path $Root ('reports\daily-' + (Get-Date -Format 'yyyyMMdd-HHmm') + '.html')
-        Export-TkHtml -Rows $rows -Title "צ'קליסט בוקר $(Get-Date -Format 'dd/MM/yyyy HH:mm')" -Path $path | Out-Null
-        Add-UiLog "הדוח נשמר: $path"
-    }
-    if ($has -and $meta.Tool.id -eq 'rep-inventory') {
-        $dir = Join-Path $Root 'reports'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory $dir | Out-Null }
-        $path = Join-Path $dir ('inventory-' + (Get-Date -Format 'yyyyMMdd-HHmm') + '.csv')
-        $rows | Export-Csv -Path $path -NoTypeInformation -Encoding UTF8
-        Add-UiLog "המלאי נשמר: $path"
-    }
+    try { Complete-Run } catch { Add-UiLog ((T 'שגיאה: ' 'Error: ') + $_.Exception.Message); $ui.btnRun.IsEnabled = $true; $ui.pbBusy.Visibility = 'Collapsed' }
 })
 
 # שמות עמודות עם סוגריים, נקודה או לוכסן שוברים את ה-Binding האוטומטי של WPF, ולכן מבריחים אותם עם ^
 $ui.dgResults.Add_AutoGeneratingColumn({
     param($s, $e)
     $name = "$($e.PropertyName)"
-    $esc = $name -replace '([\.\/\(\)\[\]\^,])', '^$1'
-    if ($e.Column -is [System.Windows.Controls.DataGridBoundColumn]) {
-        $e.Column.Binding = New-Object System.Windows.Data.Binding $esc
-        $e.Column.SortMemberPath = $esc
-    }
+    if ($name -eq '__class') { $e.Cancel = $true; return }
+    if ($e.Column -is [System.Windows.Controls.DataGridBoundColumn]) { $e.Column.Binding = New-Object System.Windows.Data.Binding ('[' + ($name -replace '([\[\]\^,])', '^$1') + ']'); $e.Column.SortMemberPath = $name }
     $e.Column.Header = $name
-    if ($name -match 'הודעה|פרטים|קבוצות|פקודה|הערה') { $e.Column.MaxWidth = 520 }
+    $e.Column.MaxWidth = 520
 })
-
-# צביעת שורות לפי עמודת "מצב"
 $ui.dgResults.Add_LoadingRow({
     param($s, $e)
-    $st = ''
-    try { $st = "$($e.Row.Item.'מצב')" } catch {}
-    switch (Get-TkStatusClass $st) {
-        'crit'  { $e.Row.Background = (& $brush '#FDE8E8') }
-        'warn'  { $e.Row.Background = (& $brush '#FFF4E0') }
-        default { $e.Row.Background = (& $brush '#FFFFFF') }
-    }
+    $hex = switch ("$($e.Row.Item['__class'])") { 'crit' { '#FDE8E8' } 'warn' { '#FFF4E0' } default { '#FFFFFF' } }
+    $e.Row.Background = (& $brush $hex)
 })
 
-$ui.btnRun.Add_Click({ if ($script:Tool) { try { Invoke-SelectedTool $script:Tool } catch { Add-UiLog "שגיאה: $($_.Exception.Message)" } } })
-$ui.btnStop.Add_Click({ if ($script:Job) { Stop-Job $script:Job; Add-UiLog 'נשלחה בקשת עצירה.' } })
-$ui.btnTest.Add_Click({
-    $t = $Catalog.tools | Where-Object { $_.id -eq 'net-winrm' } | Select-Object -First 1
-    Select-Tool $t; try { Invoke-SelectedTool $t } catch { Add-UiLog "שגיאה: $($_.Exception.Message)" }
-})
-$ui.btnRdp.Add_Click({ $t = "$($ui.cmbTarget.Text)".Trim(); if ($t -and -not (Test-TkLocal $t)) { Start-Process mstsc.exe "/v:$t" } })
-$ui.btnMgmt.Add_Click({ $t = "$($ui.cmbTarget.Text)".Trim(); if (-not $t -or (Test-TkLocal $t)) { Start-Process compmgmt.msc } else { Start-Process compmgmt.msc "/computer=$t" } })
+$ui.btnRun.Add_Click({ if ($script:Tool) { try { Invoke-SelectedTool $script:Tool } catch { Add-UiLog $_.Exception.Message } } })
+$ui.btnStop.Add_Click({ if ($script:Job) { Stop-Job $script:Job; Add-UiLog (T 'נשלחה בקשת עצירה.' 'Stop requested.') } })
+$ui.btnTest.Add_Click({ $t = Find-Tool 'net-winrm'; Select-Tool $t; try { Invoke-SelectedTool $t } catch { Add-UiLog $_.Exception.Message } })
+$ui.btnRdp.Add_Click({ $t = "$($ui.cmbTarget.Text)".Trim(); if ((Test-TkTargetName $t) -and -not (Test-TkLocal $t)) { Start-Process mstsc.exe "/v:$t" } })
+$ui.btnMgmt.Add_Click({ $t = "$($ui.cmbTarget.Text)".Trim(); if (Test-TkLocal $t) { Start-Process compmgmt.msc } elseif (Test-TkTargetName $t) { Start-Process compmgmt.msc "/computer=$t" } })
 $ui.btnCred.Add_Click({
-    $c = Get-Credential -Message 'משתמש להרצה מרחוק (למשל DOMAIN\admin). ביטול = חזרה למשתמש הנוכחי.'
-    $script:Cred = $c
-    if ($c) { $ui.txtCred.Text = "מריץ כ: $($c.UserName)" } else { $ui.txtCred.Text = 'משתמש נוכחי' }
+    $script:Cred = Get-Credential -Message (T 'משתמש להרצה מרחוק (למשל DOMAIN\user). ביטול = חזרה למשתמש הנוכחי.' 'User for remote runs (for example DOMAIN\user). Cancel = back to the current user.')
+    $ui.txtCred.Text = $(if ($script:Cred) { $script:Cred.UserName } else { T 'משתמש נוכחי' 'Current user' })
 })
 
-function Confirm-SensitiveExport {
-    if ($script:JobMeta -and $script:JobMeta.Tool.risk -eq 'sensitive') {
-        return ((Show-Msg 'התוצאה כוללת מידע רגיש (סיסמאות או מפתחות). לשמור אותה בקובץ על הדיסק?' 'Warning' 'YesNo') -eq 'Yes')
-    }
-    return $true
+function Export-Result([string]$kind) {
+    if (-not $script:Table) { return }
+    if ($script:JobMeta.Secret -and "$(Show-Msg (T 'התוצאה כוללת מידע רגיש (סיסמאות או מפתחות). לשמור אותה בקובץ על הדיסק?' 'The result has sensitive data (passwords or keys). Save it to a file on the disk?') 'Warning' 'YesNo')" -ne 'Yes') { return }
+    $base = Join-Path (Get-TkFolder $DataRoot 'reports') ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $script:JobMeta.Tool.id)
+    if ($kind -eq 'csv') { $path = Export-TkCsv -Table $script:Table -Path "$base.csv" }
+    else { $path = Export-TkHtml -Table $script:Table -Title "$($script:JobMeta.Tool.title.$Lang) · $($script:JobMeta.Target)" -Path "$base.html" -Status $script:Status -Errors $script:Errors }
+    Add-UiLog ((T 'נשמר: ' 'Saved: ') + $path); Open-TkAsUser $path
 }
-$ui.btnHtml.Add_Click({
-    if (-not (Confirm-SensitiveExport)) { return }
-    $path = Join-Path $Root ('reports\' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $script:JobMeta.Tool.id + '.html')
-    Export-TkHtml -Rows $script:Rows -Title $script:RowsTitle -Path $path | Out-Null
-    Add-UiLog "נשמר: $path"; Start-Process $path
-})
-$ui.btnCsv.Add_Click({
-    if (-not (Confirm-SensitiveExport)) { return }
-    $dir = Join-Path $Root 'reports'; if (-not (Test-Path $dir)) { New-Item -ItemType Directory $dir | Out-Null }
-    $path = Join-Path $dir ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $script:JobMeta.Tool.id + '.csv')
-    $script:Rows | Export-Csv -Path $path -NoTypeInformation -Encoding UTF8
-    Add-UiLog "נשמר: $path"; Start-Process $path
-})
+$ui.btnHtml.Add_Click({ Export-Result 'html' })
+$ui.btnCsv.Add_Click({ Export-Result 'csv' })
 $ui.btnCopy.Add_Click({
-    $txt = ($script:Rows | ConvertTo-Csv -NoTypeInformation -Delimiter "`t") -join "`r`n"
-    [System.Windows.Clipboard]::SetText($txt)
-    Add-UiLog 'הועתק ללוח. אפשר להדביק באקסל או במייל.'
+    if (-not $script:Table) { return }
+    $lines = @((@($script:Table.columns | ForEach-Object { Protect-TkCsvValue $_ }) -join "`t"))
+    foreach ($r in ConvertTo-TkRow $script:Table) { $lines += (@($r.PSObject.Properties | ForEach-Object { Protect-TkCsvValue ("$($_.Value)" -replace '[\t\r\n]+', ' ') }) -join "`t") }
+    [System.Windows.Clipboard]::SetText($lines -join "`r`n")
+    Add-UiLog (T 'הועתק. אפשר להדביק באקסל או במייל.' 'Copied. You can paste it into Excel or an email.')
 })
-$ui.btnLogs.Add_Click({
-    foreach ($d in 'logs', 'reports') { $x = Join-Path $Root $d; if (-not (Test-Path $x)) { New-Item -ItemType Directory $x | Out-Null } }
-    Start-Process explorer.exe (Join-Path $Root 'reports')
-})
+$ui.btnLogs.Add_Click({ Open-TkAsUser (Get-TkFolder $DataRoot 'reports') })
 $win.Add_Closing({ if ($script:Job) { Stop-Job $script:Job -ErrorAction SilentlyContinue; Remove-Job $script:Job -Force -ErrorAction SilentlyContinue } })
 
-Update-ToolTree ''
-Add-UiLog "נטענו $(@($Catalog.tools).Count) כלים. הגדרות: config.json"
-if ("$($Config.DomainController)" -eq 'DC-EXAMPLE') {
-    Add-UiLog 'שים לב: config.json עדיין עם ערכי דוגמה. ערוך אותו עם שמות השרתים וה-DC האמיתיים ופתח מחדש.'
+Show-ToolTree ''
+Add-UiLog (T "נטענו $(@($Catalog.tools).Count) כלים. נתונים: $DataRoot" "$(@($Catalog.tools).Count) tools loaded. Data: $DataRoot")
+if ($ConfigState.state -ne 'ok') { Add-UiLog ((T 'ההגדרות לא מלאות. ממלאים אותן במסך ההגדרות של הממשק הראשי. ' 'The settings are not complete. Fill them in on the settings screen of the main window. ') + (@($ConfigState.problems | ForEach-Object { "$($_.field) $($_.code)" }) -join ', ')) }
+
+if ($SelfTest) {
+    foreach ($t in $Catalog.tools) { Select-Tool $t; if (-not $ui.txtToolTitle.Text -or -not $ui.txtToolDesc.Text) { throw "empty text: $($t.id)" } }
+    Select-Tool (Find-Tool 'ws-disk'); $win.ShowInTaskbar = $false; $win.WindowStartupLocation = 'Manual'; $win.Left = -5000; $win.Show()
+    Invoke-SelectedTool $script:Tool
+    $end = (Get-Date).AddSeconds(40)
+    while ($script:Job -and (Get-Date) -lt $end) { $win.Dispatcher.Invoke([action] {}, 'Background'); Start-Sleep -Milliseconds 100 }
+    $win.Dispatcher.Invoke([action] {}, 'ApplicationIdle')
+    $rt = New-Object System.Windows.Media.Imaging.RenderTargetBitmap ([int]$win.ActualWidth), ([int]$win.ActualHeight), 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
+    $rt.Render($win); $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rt))
+    $fs = [IO.File]::Create($SelfTest); $enc.Save($fs); $fs.Close(); $win.Close()
+    "tools=$(@($Catalog.tools).Count) rows=$($script:Table.data.Count) columns=$($ui.dgResults.Columns.Count) status=$($script:Status)"
+    exit 0
 }
 [void]$win.ShowDialog()
