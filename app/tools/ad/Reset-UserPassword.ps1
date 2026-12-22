@@ -1,4 +1,5 @@
-﻿param([hashtable]$P = @{})
+﻿[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'The one-time password is generated here and shown once; the AD cmdlets take a SecureString')]
+param([hashtable]$P = @{})
 function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 Import-Module ActiveDirectory -ErrorAction Stop
 $sam = "$($P.User)".Trim()

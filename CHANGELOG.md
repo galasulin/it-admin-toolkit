@@ -1,0 +1,34 @@
+# Changelog
+
+The version number lives in one file, [`app/VERSION`](app/VERSION), and appears at the bottom of the sidebar.
+
+## 1.0.0
+
+First packaged release: a ZIP with an installer, a SHA-256 file and instructions in Hebrew and English.
+
+### Security
+- **One-time code instead of a token in the address.** The browser gets a code that works once and expires after 60 seconds, and exchanges it for the session token. The token no longer appears in the browser's command line. Using a code twice closes the server.
+- **File access is checked on the full path.** `/api/open` and the static files resolve the path first, then compare it with the allowed folder. Only `.html` and `.csv` reports open.
+- **Installer.** The program goes to `Program Files`, where only administrators can change it. Settings, logs and reports go to `ProgramData`, writable by administrators only. A portable run still works and shows a warning.
+- **Excel formulas are neutralised** in CSV files and in copied tables. Negative numbers stay numbers.
+- **The log cannot be forged:** line breaks and `|` are removed from every logged value.
+- Content-Security-Policy, `nosniff`, `no-referrer` and a frame ban on every response.
+- Sensitive results are erased from memory after five minutes, or as soon as you leave the screen.
+- Reports and the browser open with normal user rights, not as administrator.
+
+### Added
+- English interface next to Hebrew, with a switch that is remembered: all 67 tools, their fields, warnings, messages and reports.
+- First-run setup in three steps, with a connection test. Mistakes are marked on the exact field.
+- "System check" screen: what is missing on this computer and how to fix it.
+- Favourites, run history with "Run again", and a Windows notification when a long tool finishes in the background.
+- A "Partial" result, in the screen, the log and the report, when only some of the work succeeded.
+- Automated tests (Pester), PSScriptAnalyzer and a UI build on GitHub Actions, including a real install and uninstall.
+
+### Changed
+- Row status is a code (`ok`, `warn`, `crit`…) and no longer depends on Hebrew text.
+- CSV and HTML include every column, also when a column is missing from the first row.
+- Full keyboard use, screen-reader labels and WCAG AA contrast in light and dark.
+- Search ignores hyphens, so "Wi-Fi" finds "WiFi".
+
+### Fixed
+- Standalone scripts: errors that were silently ignored are now reported, helper functions that change something support `-WhatIf` themselves, and `Set-OutlookRegistryFixes.ps1` stops if its registry backup fails.

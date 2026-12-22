@@ -62,7 +62,9 @@ if (-not ($SilentAccountConfig -or $FilesOnDemand -or $DiskSpaceCheckMB -or $Ena
 
 $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\OneDrive'
 
-function Set-Dword([string]$Key, [string]$Name, [int]$Value) {
+function Set-Dword {
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    param([string]$Key, [string]$Name, [int]$Value)
     $old = (Get-ItemProperty -Path $Key -Name $Name -ErrorAction SilentlyContinue).$Name
     Write-Host ("{0}\{1}: current = {2}" -f $Key, $Name, $(if ($null -eq $old) { '(not set)' } else { $old }))
     if ($PSCmdlet.ShouldProcess("$Key\$Name", "Set DWORD $Value")) {

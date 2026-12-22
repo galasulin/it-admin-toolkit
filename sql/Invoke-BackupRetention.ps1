@@ -86,7 +86,9 @@ $script:grandSurplus = 0
 $script:grandBytes = 0
 $unrecognised = @()
 
-function Show-Tier($Label, $Files, $Keep) {
+function Show-Tier {
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    param($Label, $Files, $Keep)
     $sorted = @($Files | Sort-Object LastWriteTimeUtc -Descending)
     $surplus = @($sorted | Select-Object -Skip $Keep)
     $bytes = 0; if ($surplus.Count) { $bytes = ($surplus | Measure-Object Length -Sum).Sum }

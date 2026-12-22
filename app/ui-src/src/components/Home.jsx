@@ -1,6 +1,6 @@
 import SpotlightCard from '../bits/SpotlightCard.jsx';
 import CountUp from '../bits/CountUp.jsx';
-import { count, runClass, runLabel, statusClass, statusLabel, useLang } from '../i18n.jsx';
+import { count, runClass, runLabel, statusClass, statusLabel, useLang, Value } from '../i18n.jsx';
 
 const QUICK = ['srv-health', 'srv-sql-backups', 'ad-locked', 'ad-find', 'ws-sysinfo', 'ws-disk', 'net-test', 'm365-fwd'];
 const dark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -84,7 +84,7 @@ export default function Home({ boot, favs, onSelect, onRunDaily, onRerun, onOpen
                   <li key={i}>
                     <span className="st" data-c={statusClass(x.status)}>{statusLabel(x.status, lang)}</span>
                     <span className="srv">{x.server}</span>
-                    <span className="det" title={x.details}>{x.item} · {x.details}</span>
+                    <span className="det" title={x.details}><Value>{x.item}</Value> · <Value>{x.details}</Value></span>
                   </li>
                 ))}
               </ul>

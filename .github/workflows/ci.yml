@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+    branches: [main, v1]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: powershell
+
+jobs:
+  analyze:
+    name: PSScriptAnalyzer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser
+      - run: ./app/qa/Analyze.ps1
+
+  test:
+    name: Pester
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: Install-Module Pester -RequiredVersion 5.7.1 -Force -SkipPublisherCheck -Scope CurrentUser
+      - run: |
+          Import-Module Pester -RequiredVersion 5.7.1
+          $c = New-PesterConfiguration
+          $c.Run.Path = 'app/tests'; $c.Run.Exit = $true; $c.Output.Verbosity = 'Normal'
+          Invoke-Pester -Configuration $c
+
+  ui:
+    name: UI build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/ui-src/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: app/ui-src
+      - run: npm run build
+        working-directory: app/ui-src
+      - name: The committed build matches the source
+        run: |
+          git add -A app/web
+          git diff --cached --stat --exit-code app/web
+          if ($LASTEXITCODE) { throw 'app/web is not the build of app/ui-src. Run npm run build and commit the result.' }
+
+  install:
+    name: Install, run and uninstall (elevated)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the release ZIP
+        run: ./app/qa/Build-Release.ps1 -OutDir "$env:RUNNER_TEMP\release"
+      - name: Install from the extracted ZIP and check the permissions
+        run: ./app/qa/Test-Install.ps1 -Zip (Get-ChildItem "$env:RUNNER_TEMP\release\*.zip").FullName
+      - name: Run the read-only local tools as administrator
+        run: ./app/qa/QA.ps1 -Lang en
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}\release\*

@@ -1,18 +1,20 @@
-<p align="center"><a href="https://galasulin.github.io/it-admin-toolkit/"><img src="docs/showcase/hero.png" alt="IT Admin Toolkit: a local Hebrew web UI with 67 admin tools, plus 27 standalone PowerShell scripts" width="100%"></a></p>
+<p align="center"><a href="https://galasulin.github.io/it-admin-toolkit/"><img src="docs/showcase/hero.png" alt="IT Admin Toolkit: a local web UI in English and Hebrew with 67 admin tools, plus 27 standalone PowerShell scripts" width="100%"></a></p>
 
 <div align="center">
 
 # IT Admin Toolkit
 
-**A local Hebrew web UI with 67 admin tools, plus 27 field-tested PowerShell scripts from running IT for a multi-branch clinic network.**
+**A local web UI in English and Hebrew with 67 admin tools, plus 27 field-tested PowerShell scripts from running IT for a multi-branch clinic network.**
 
 🇬🇧 English · 🇮🇱 [עברית](README.he.md)
 
-<img src="https://img.shields.io/badge/PowerShell-5.1%20%7C%207-5391FE?style=for-the-badge&logo=powershell&logoColor=white" alt="PowerShell 5.1 | 7"/>
+<img src="https://img.shields.io/badge/PowerShell-5.1-5391FE?style=for-the-badge&logo=powershell&logoColor=white" alt="PowerShell 5.1"/>
 <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"/>
 <img src="https://img.shields.io/badge/SQL%20Server-backups-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server"/>
 <img src="https://img.shields.io/badge/Microsoft%20365-Exchange%20Online-D83B01?style=for-the-badge&logo=microsoft&logoColor=white" alt="Microsoft 365"/>
 
+<a href="https://github.com/galasulin/it-admin-toolkit/actions/workflows/ci.yml"><img src="https://github.com/galasulin/it-admin-toolkit/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+<img src="https://img.shields.io/badge/version-1.0.0-2457D6?style=flat" alt="version 1.0.0"/>
 <img src="https://img.shields.io/badge/scripts-27-555555?style=flat" alt="27 scripts"/>
 <img src="https://img.shields.io/badge/app%20tools-67-2457D6?style=flat" alt="67 app tools"/>
 <img src="https://img.shields.io/badge/safe%20by%20default-WhatIf%20%2F%20dry--run-2E7D32?style=flat" alt="safe by default"/>
@@ -29,29 +31,33 @@
 |---|---|
 | **Type** | Local admin web app (PowerShell back end, React UI) + standalone PowerShell / T-SQL script library |
 | **Status** | Actively used and maintained |
-| **Stack** | PowerShell 5.1 / 7 · `HttpListener` · WinRM · React 19 · Vite 8 · GSAP · WPF fallback |
+| **Stack** | PowerShell 5.1 · `HttpListener` · WinRM · React 19 · Vite 8 · GSAP · WPF fallback |
 | **My role** | Author: every tool and script, the app, the UI and the docs page |
 | **Live demo** | [galasulin.github.io/it-admin-toolkit](https://galasulin.github.io/it-admin-toolkit/) (catalog of all tools and scripts) |
-| **Languages** | Hebrew (app UI) · English (scripts, comment-based help) |
+| **Languages** | English and Hebrew (app, reports) · English (scripts, comment-based help) |
 
 ## Screens
 
 <table>
 <tr>
-<td width="50%"><a href="docs/screenshots/app-home.png"><img src="docs/screenshots/app-home.png" width="100%"></a><br><sub><b>Home</b> · target picker, morning checklist, most-used tools, recent runs</sub></td>
-<td width="50%"><a href="docs/screenshots/app-tool-result.png"><img src="docs/screenshots/app-tool-result.png" width="100%"></a><br><sub><b>Read-only tool, after a run</b> · Disk status on the local PC: color-coded results, filter, HTML / Excel / copy</sub></td>
+<td width="50%"><a href="docs/screenshots/app-home-en.png"><img src="docs/screenshots/app-home-en.png" alt="Home" width="100%"></a><br><sub><b>Home</b> · last checklist, favourites, recent runs</sub></td>
+<td width="50%"><a href="docs/screenshots/app-tool-result-en.png"><img src="docs/screenshots/app-tool-result-en.png" alt="Read-only tool, after a run" width="100%"></a><br><sub><b>Read-only tool, after a run</b> · colour-coded results, filter, HTML / Excel / copy</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/screenshots/app-confirm-change.png"><img src="docs/screenshots/app-confirm-change.png" width="100%"></a><br><sub><b>Change tool: confirmation</b> · exactly what will run, on which target, before "Run"</sub></td>
-<td width="50%"><a href="docs/screenshots/app-confirm-sensitive.png"><img src="docs/screenshots/app-confirm-sensitive.png" width="100%"></a><br><sub><b>Sensitive tool: first confirmation</b> · shown on screen only; saving to a file asks again</sub></td>
+<td width="50%"><a href="docs/screenshots/app-confirm-change-en.png"><img src="docs/screenshots/app-confirm-change-en.png" alt="Change tool: confirmation" width="100%"></a><br><sub><b>Change tool: confirmation</b> · exactly what will run, on which target, before "Run"</sub></td>
+<td width="50%"><a href="docs/screenshots/app-confirm-sensitive-en.png"><img src="docs/screenshots/app-confirm-sensitive-en.png" alt="Sensitive tool: first confirmation" width="100%"></a><br><sub><b>Sensitive tool: first confirmation</b> · shown on screen only; saving to a file asks again</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/screenshots/app-palette.png"><img src="docs/screenshots/app-palette.png" width="100%"></a><br><sub><b>Quick search (Ctrl+K)</b> · every tool, by name or description</sub></td>
-<td width="50%"><a href="docs/screenshots/app-categories.png"><img src="docs/screenshots/app-categories.png" width="100%"></a><br><sub><b>11 categories</b> · the sidebar with every group collapsed, tool counts per category</sub></td>
+<td width="50%"><a href="docs/screenshots/app-system-check-en.png"><img src="docs/screenshots/app-system-check-en.png" alt="System check" width="100%"></a><br><sub><b>System check</b> · what is missing on this computer, and the command that fixes it</sub></td>
+<td width="50%"><a href="docs/screenshots/app-settings-en.png"><img src="docs/screenshots/app-settings-en.png" alt="Settings" width="100%"></a><br><sub><b>Settings</b> · servers, targets and backups, without editing a file</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/screenshots/app-dark.png"><img src="docs/screenshots/app-dark.png" width="100%"></a><br><sub><b>Dark mode</b> · follows the Windows setting</sub></td>
-<td width="50%"><a href="docs/screenshots/app-morning-report.png"><img src="docs/screenshots/app-morning-report.png" width="100%"></a><br><sub><b>Morning report (HTML)</b> · the checklist saved as a report, problems first</sub></td>
+<td width="50%"><a href="docs/screenshots/app-palette-en.png"><img src="docs/screenshots/app-palette-en.png" alt="Quick search (Ctrl+K)" width="100%"></a><br><sub><b>Quick search (Ctrl+K)</b> · every tool, by name or description</sub></td>
+<td width="50%"><a href="docs/screenshots/app-dark-en.png"><img src="docs/screenshots/app-dark-en.png" alt="Dark mode" width="100%"></a><br><sub><b>Dark mode</b> · follows the Windows setting</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="docs/screenshots/app-morning-report-en.png"><img src="docs/screenshots/app-morning-report-en.png" alt="Morning report (HTML)" width="100%"></a><br><sub><b>Morning report (HTML)</b> · the checklist saved as a report, problems first</sub></td>
+<td width="50%"><a href="docs/screenshots/app-home.png"><img src="docs/screenshots/app-home.png" alt="The same app in Hebrew" width="100%"></a><br><sub><b>The same app in Hebrew</b> · one button switches the language</sub></td>
 </tr>
 </table>
 
@@ -61,7 +67,7 @@
 
 Most admin scripts live as one-off `.bat` files on a desktop, full of hard-coded server names and shares. This repository is my own collection, written over years of supporting branches, servers and users, cleaned up so anyone can run it: **no hard-coded environment, every value is a parameter, every change is previewable**. Old batch files were rewritten in PowerShell where that made them safer or simpler.
 
-It has two parts. `app/` is a local Hebrew web UI that runs **67 tools in 11 categories** on this PC, on any domain computer over WinRM, or on the domain controller. The script folders hold **27 standalone scripts** for SQL Server backups, Microsoft 365, Windows Update, Outlook, networking, endpoints and AD.
+It has two parts. `app/` is a local web UI, in English and Hebrew, that runs **67 tools in 11 categories** on this PC, on any domain computer over WinRM, or on the domain controller. The script folders hold **27 standalone scripts** for SQL Server backups, Microsoft 365, Windows Update, Outlook, networking, endpoints and AD.
 
 ## Key capabilities
 
@@ -85,7 +91,12 @@ It has two parts. `app/` is a local Hebrew web UI that runs **67 tools in 11 cat
 - **No deletes:** Windows Update and Teams folders are renamed, a leaver is disabled (not deleted), stuck print jobs are moved to a backup folder. The one exception, temp-file cleanup, says so in its confirmation dialog.
 - **Audit log:** every run is written to `logs\toolkit-YYYY-MM.log` (who, when, tool, target, parameters, outcome). Result content is not logged, so passwords and keys never reach the log.
 - **Passwords:** password reset and new user get a random temporary password shown once, with change-at-next-logon.
-- **Exports and reports:** results export to CSV or HTML; the morning checklist can run as a Sun–Thu scheduled task and writes `reports\daily-YYYYMMDD.html`.
+- **Exports and reports:** results export to CSV or HTML; the morning checklist can run as a Sun–Thu scheduled task and writes `reports\daily-YYYYMMDD-HHMM.html`.
+- **Honest results:** when only part of the work succeeded, the screen, the log and the report say "Partial".
+- **Safe exports:** values that Excel would run as a formula are saved as text.
+- **Every day:** favourites, run history with "Run again", and a notification when a long tool finishes.
+- **First run:** a three-step setup with a connection test, and a system check that shows what is missing and how to fix it.
+- **Installer:** the program is kept where only administrators can change it. A portable run also works.
 - **Ctrl+K** command palette over all tools; light and dark theme; fonts bundled locally, so the UI works offline.
 
 ### The scripts: 27 in 7 folders
@@ -156,28 +167,34 @@ It has two parts. `app/` is a local Hebrew web UI that runs **67 tools in 11 cat
 
 ![Architecture](docs/showcase/architecture.png)
 
-`Run.cmd` starts `Start-Toolkit.ps1` in two stages. The first stage, without elevation, picks a free loopback port and a random 24-byte token, starts the server stage elevated, and opens Edge in app mode with a separate profile and **without** admin rights. The server stage is a PowerShell `HttpListener` bound to `127.0.0.1` only; it serves the built React UI from `web/` and a small JSON API. Every request must carry the per-run token and a `Host` header of exactly `127.0.0.1:<port>` (DNS-rebinding guard). `modules/Toolkit.Core.psm1` resolves the tool in `catalog.json`, runs its script locally or sends the same file to the target with `Invoke-Command -FilePath` over WinRM, converts the output to rows, writes the audit log and exports CSV/HTML. Microsoft 365 tools open a separate console because sign-in is interactive.
+The launcher runs with normal rights. It opens a named pipe with a random name, starts the server stage elevated, and receives back a port and a **one-time code**. Edge opens in app mode, with its own profile and normal rights, on an address that carries only that code. The UI exchanges it for a session token; the code expires after 60 seconds, and using it twice closes the server. So the token never appears in an address or a command line. The server is a PowerShell `HttpListener` bound to `127.0.0.1` only: it serves the built React UI from `web/` and a small JSON API. Every request needs the token and a `Host` header of exactly `127.0.0.1:<port>` (DNS-rebinding guard), and every response carries a Content-Security-Policy. Reports open through the pipe, with normal rights. `modules/Toolkit.Core.psm1` resolves the tool in `catalog.json`, runs its script locally or sends the same file to the target with `Invoke-Command -FilePath` over WinRM, converts the output to rows, writes the audit log and exports CSV/HTML. Microsoft 365 tools open a separate console because sign-in is interactive. The threat model and known limits are in [SECURITY.md](SECURITY.md).
 
 ### Flow
 
 ```mermaid
 sequenceDiagram
-    participant U as Edge app window (non-admin)
+    participant L as Start-Toolkit.ps1<br/>launcher (normal rights)
+    participant U as Edge app window (normal rights)
     participant S as Start-Toolkit.ps1 -Serve<br/>HttpListener 127.0.0.1 (admin)
     participant C as Toolkit.Core.psm1
     participant T as Target PC / DC
+    L->>S: start elevated, name of a private pipe
+    S-->>L: port + one-time code, through the pipe
+    L->>U: open 127.0.0.1:port/#c=code
+    U->>S: POST /api/session (code, once, within 60 s)
+    S-->>U: session token
     U->>S: POST /api/run + X-Tk-Token
     S->>S: check Host + token
     S->>C: Start-TkTool (catalog entry, params)
     alt runOn = local
-        C->>C: run tools/<category>/<script>.ps1
+        C->>C: run the tool script
     else runOn = target / dc
         C->>T: Invoke-Command -FilePath (WinRM)
         T-->>C: objects
     end
-    C->>C: ConvertTo-TkRows · Write-TkLog (no result content)
+    C->>C: ConvertTo-TkTable, Write-TkLog (no result content)
     U->>S: GET /api/job (poll)
-    S-->>U: rows · status colours
+    S-->>U: rows, status codes, OK / PARTIAL / FAILED
 ```
 
 ## Technical parameters
@@ -188,25 +205,28 @@ sequenceDiagram
 | Risk levels | 39 `read` · 23 `change` · 5 `sensitive` |
 | Where tools run | 44 on a chosen target · 10 on the domain controller · 7 local · 6 in a separate console (Microsoft 365) |
 | Tools with parameters / actions | 30 with `params` · 24 with follow-up `actions` |
-| Standalone scripts | 27 (26 `.ps1` + 1 `.sql`) in 7 folders, 3,751 lines |
-| App PowerShell code | `Start-Toolkit.ps1` 309 lines · `Start-Classic.ps1` 319 · `Toolkit.Core.psm1` 185 · tools + core 2,240 lines total |
-| Local API | `HttpListener` on `127.0.0.1:<random port>` · 9 endpoints (`bootstrap`, `run`, `job`, `stop`, `export`, `open`, `cred`, `ping`, `quit`) |
-| Request auth | 24-byte random token per run (`X-Tk-Token`) + exact `Host` header check |
+| Standalone scripts | 27 (26 `.ps1` + 1 `.sql`) in 7 folders, 3,750 lines |
+| App PowerShell code | `Start-Toolkit.ps1` 449 lines · `Start-Classic.ps1` 272 · `Toolkit.Core.psm1` 614 · tool scripts 1,525 |
+| Local API | `HttpListener` on `127.0.0.1:<random port>` · 15 endpoints (`bootstrap`, `config`, `cred`, `export`, `forget`, `health`, `job`, `notify`, `open`, `ping`, `prefs`, `quit`, `run`, `session`, `stop`) |
+| Request auth | One-time code (60 s, one use) exchanged for a random session token (`X-Tk-Token`) + exact `Host` header check |
 | Idle shutdown | Server exits 180 s after the last ping, only when no tool is running |
 | Remote execution | WinRM / `Invoke-Command -FilePath`; tool scripts are self-contained (`param([hashtable]$P)`) |
-| UI | React 19.3, Vite 8.3, GSAP 3.15, Lenis, Motion; built bundle ~433 KB JS + ~30 KB CSS; IBM Plex Sans Hebrew / Mono bundled |
+| UI | React 19.3, Vite 8.3, GSAP 3.15, Lenis, Motion; built bundle ~472 KB JS + ~29 KB CSS; IBM Plex Sans Hebrew / Mono bundled |
 | Fallback UI | WPF window (`Run-Classic.cmd`, `ui/MainWindow.xaml`), same catalog |
-| Runtime | Windows PowerShell 5.1 or PowerShell 7 · Windows 10 / 11 / Server · Edge (app mode) |
+| Runtime | Windows PowerShell 5.1 · Windows 10 / 11 / Server · Edge (app mode) |
 | Encoding | UTF-8 with BOM (required for Hebrew on Windows PowerShell 5.1) |
 | Optional modules | `ExchangeOnlineManagement`, `Microsoft.Graph.Authentication`, `ImportExcel`, RSAT `ActiveDirectory` |
-| QA | `qa/QA.ps1` runs every read-only tool on the local PC and saves results to `qa/qa-results.json`; it never runs a changing tool |
+| Tests | 455 Pester tests (core, server, catalog, install) · PSScriptAnalyzer with [documented exceptions](PSScriptAnalyzerSettings.psd1) · UI build check · real install and uninstall. All on GitHub Actions, on Windows |
+| QA | `qa/QA.ps1` runs the read-only tools on the local PC and saves results to `qa/qa-results.json`; it never runs a changing tool |
 | Docs page | `docs/index.html` generated by `docs/build_page.py` from `catalog.json` and the scripts' `.SYNOPSIS` |
 
 ## Engineering decisions
 
 | Decision | Why | Trade-off |
 |---|---|---|
-| **Local web UI on a loopback `HttpListener`, not a hosted service** | No install, no agent, no open port on the network. Token + `Host` check block other local pages and DNS rebinding. | Runs per admin PC; no shared multi-user console. |
+| **Local web UI on a loopback `HttpListener`, not a hosted service** | No agent and no open port on the network. Token + `Host` check block other local pages and DNS rebinding. | Runs per admin PC; no shared multi-user console. |
+| **One-time code through a named pipe, not a token in the address** | Command lines are visible to other processes; a used code is worthless. | A lost window means starting the app again. |
+| **Install to Program Files, data in ProgramData** | Code that runs as administrator must not be writable by a standard user. | An installer and an upgrade step. Portable runs get a warning instead. |
 | **Server elevated, browser not** | Tools need admin rights; the browser rendering them does not. | Two processes and a UAC prompt on every start. |
 | **Self-contained tool scripts sent with `Invoke-Command -FilePath`** | One file works locally and remotely over WinRM with nothing installed on the target. | No dot-sourcing of shared helpers; some code repeats across tools. WinRM must be enabled on workstations. |
 | **Catalog-driven UI with a risk level per tool** | Adding a tool is a script plus one `catalog.json` entry; confirmation rules come from the risk level, not from each tool. | Risk is declared, so a wrong label is a review issue. |
@@ -217,9 +237,17 @@ sequenceDiagram
 
 ### The app
 
-1. Extract the folder, for example to `C:\IT-Toolkit`.
-2. Copy `app/config.example.json` to `app/config.json` (git-ignored) and fill in your DC, servers, SQL instances and backup folders. If it is missing, the app creates it from the example and shows a banner with a button that opens it.
-3. Double-click `app/Run.cmd`, approve UAC, and an Edge app window opens. If nothing opens, `app/Run-Classic.cmd` starts the WPF window with the same tools.
+**Install (recommended)**
+
+1. Download `IT-Toolkit-1.0.0.zip` from [Releases](https://github.com/galasulin/it-admin-toolkit/releases) and extract it. To check the file, compare `Get-FileHash .\IT-Toolkit-1.0.0.zip` with `IT-Toolkit-1.0.0.zip.sha256`.
+2. Double-click `Install.cmd` and approve UAC. The program goes to `C:\Program Files\IT-Toolkit`; settings, logs and reports go to `C:\ProgramData\IT-Toolkit`.
+3. Open **IT Toolkit** from the Start menu. The first run asks for your organisation, servers and backups, in three steps.
+
+Upgrade by running `Install.cmd` from a newer ZIP. Remove it from "Installed apps"; settings and reports stay unless you type `DELETE`.
+
+**Portable:** double-click `Run.cmd` in the extracted folder (`app/Run.cmd` in this repository). Everything stays in that folder, and the app warns that files your own user can change will run as administrator. If nothing opens, `Run-Classic.cmd` starts the WPF window with the same tools.
+
+The settings screen writes `config.json`. You can also edit it by hand:
 
 | `config.json` field | Meaning |
 |---|---|
@@ -235,9 +263,9 @@ sequenceDiagram
 
 **Remote targets** need WinRM: usually on for servers; for workstations enable *Allow remote server management through WinRM* by GPO and open the `Windows Remote Management (HTTP-In)` firewall rule, or run `Enable-PSRemoting -Force` on a single PC.
 
-**Adding a tool:** write `tools\<folder>\<Name>.ps1` starting with `param([hashtable]$P = @{})` that returns objects (a `מצב` column with `תקין` / `אזהרה` / `קריטי` colours the rows), keep it self-contained, add an entry to `catalog.json`, save as UTF-8 with BOM.
+**Adding a tool:** write `tools\<folder>\<Name>.ps1` starting with `param([hashtable]$P = @{})` that returns objects (a `Status` column with a code such as `ok`, `warn` or `crit` colours the rows and is translated; text is written as `T 'עברית' 'English'`), keep it self-contained, add an entry to `catalog.json` in both languages, save as UTF-8 with BOM.
 
-**Changing the UI:** needs Node.js. In `app/ui-src` run `npm install` then `npm run build`; the output goes to `app/web/`.
+**Changing the UI:** needs Node.js. In `app/ui-src` run `npm ci` then `npm run build`; the output goes to `app/web/`, and CI checks that it matches the source.
 
 ### The scripts
 
@@ -264,7 +292,7 @@ These scripts change servers, services, registry, firewall and backups. They are
 
 ## Stack
 
-PowerShell 5.1 / 7 · Windows 10 / 11 / Server · SQL Server (T-SQL, System.Data.SqlClient) · Exchange Online PowerShell (ExchangeOnlineManagement) · Microsoft Graph · ImportExcel · Active Directory module · NetSecurity / DnsClient · DISM · robocopy · WMI / CIM · WinRM · React · Vite · WPF
+PowerShell 5.1 · Windows 10 / 11 / Server · SQL Server (T-SQL, System.Data.SqlClient) · Exchange Online PowerShell (ExchangeOnlineManagement) · Microsoft Graph · ImportExcel · Active Directory module · NetSecurity / DnsClient · DISM · robocopy · WMI / CIM · WinRM · React · Vite · WPF
 
 ## My role
 
@@ -279,11 +307,13 @@ Actively used and maintained. Issues and pull requests are welcome.
 ```
 .
 ├── app/                       # local web app
-│   ├── Run.cmd / Run-Classic.cmd
+│   ├── Install.cmd / Uninstall.cmd
+│   ├── Run.cmd / Run-Classic.cmd  # portable
+│   ├── VERSION                # the only place with the version number
 │   ├── Start-Toolkit.ps1      # launcher + loopback HTTP server
 │   ├── Start-Classic.ps1      # WPF fallback window
 │   ├── Run-DailyReport.ps1    # morning report without a window
-│   ├── catalog.json           # 67 tools: category, risk, runOn, params
+│   ├── catalog.json           # 67 tools: names in he/en, category, risk, runOn, params
 │   ├── config.example.json
 │   ├── modules/Toolkit.Core.psm1
 │   ├── tools/                 # ad, fixes, m365, network, printers, security,
@@ -291,9 +321,12 @@ Actively used and maintained. Issues and pull requests are welcome.
 │   ├── web/                   # built UI (what actually runs)
 │   ├── ui-src/                # React source (Vite)
 │   ├── ui/MainWindow.xaml
-│   └── qa/                    # read-only QA runner
+│   ├── tests/                 # Pester: core, server, catalog, install
+│   └── qa/                    # analysis, read-only QA, release ZIP, install test
 ├── sql/  m365/  windows-update/  outlook/  network/  endpoint/  ad/   # 27 scripts
 ├── docs/                      # GitHub Pages: index.html, build_page.py, screenshots/
+├── .github/workflows/ci.yml   # analysis, tests, UI build, install
+├── CHANGELOG.md / SECURITY.md
 ├── LICENSE                    # MIT
 └── README.md / README.he.md
 ```

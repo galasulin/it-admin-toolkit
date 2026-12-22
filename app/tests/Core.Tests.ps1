@@ -54,6 +54,8 @@ Describe 'Table' {
         $x = ConvertTo-TkTable ([pscustomobject]@{ A = '<script>1</script>'; Status = 'warn' }) 'he'
         $h = Get-Content (Export-TkHtml $x '<b>t' "$dir\x.html" -Status 'PARTIAL' -Errors '<i>e') -Raw -Encoding UTF8
         $h | Should -Not -Match '<script>|<b>t|<i>e'; $h | Should -Match 'תוצאה חלקית'; $h | Should -Match 'dir="rtl"'; $h | Should -Match "default-src 'none'"
+        InModuleScope Toolkit.Core { Format-TkBidi '41.2 GB פנוי <b>' } | Should -Be ('<bdi dir="rtl">' + [char]0x2066 + '41.2 GB' + [char]0x2069 + ' פנוי &lt;b&gt;</bdi>')
+        InModuleScope Toolkit.Core { Format-TkBidi 'D:' } | Should -Be '<bdi>D:</bdi>'
         (Get-Content (Export-TkHtml $t 't' "$dir\y.html") -Raw -Encoding UTF8) | Should -Match 'Extra'
     }
 }

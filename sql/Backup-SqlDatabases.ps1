@@ -104,7 +104,7 @@ if (-not $LogPath) {
 $logParent = Split-Path -Parent $LogPath
 if ($logParent -and -not (Test-Path $logParent)) { New-Item -ItemType Directory -Path $logParent -Force | Out-Null }
 
-function Write-Log {
+function Write-RunLog {
     param([string]$Message, [ValidateSet('INFO', 'OK', 'WARN', 'ERROR')][string]$Level = 'INFO')
     $line = '{0} [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message
     Add-Content -Path $LogPath -Value $line -Encoding UTF8
@@ -134,13 +134,13 @@ function Invoke-Sql {
     return , $table
 }
 
-Write-Log ('=== Start: instance={0} type={1} path={2} retention={3}d copyOnly={4} whatIf={5}' -f `
+Write-RunLog ('=== Start: instance={0} type={1} path={2} retention={3}d copyOnly={4} whatIf={5}' -f `
         $SqlInstance, $BackupType, $BackupPath, $RetentionDays, [bool]$CopyOnly, [bool]$WhatIfPreference)
 
 try {
     $connection.Open()
 } catch {
-    Write-Log ("Cannot connect to {0}: {1}" -f $SqlInstance, $_.Exception.Message) 'ERROR'
+    Write-RunLog ("Cannot connect to {0}: {1}" -f $SqlInstance, $_.Exception.Message) 'ERROR'
     exit 2
 }
 
@@ -156,17 +156,17 @@ try {
         elseif ($Database -contains 'ALL_USER') { $wanted = -not $isSystem }
         else { $wanted = $Database -contains $name }
         if (-not $wanted -or $ExcludeDatabase -contains $name) { continue }
-        if ($row.state_desc -ne 'ONLINE') { Write-Log "Skip $name - state is $($row.state_desc)" 'WARN'; continue }
-        if ($BackupType -eq 'Log' -and $row.recovery_model_desc -eq 'SIMPLE') { Write-Log "Skip $name - SIMPLE recovery (no log backups)" 'WARN'; continue }
-        if ($BackupType -ne 'Full' -and $name -eq 'master') { Write-Log "Skip master - only FULL backups are possible" 'WARN'; continue }
+        if ($row.state_desc -ne 'ONLINE') { Write-RunLog "Skip $name - state is $($row.state_desc)" 'WARN'; continue }
+        if ($BackupType -eq 'Log' -and $row.recovery_model_desc -eq 'SIMPLE') { Write-RunLog "Skip $name - SIMPLE recovery (no log backups)" 'WARN'; continue }
+        if ($BackupType -ne 'Full' -and $name -eq 'master') { Write-RunLog "Skip master - only FULL backups are possible" 'WARN'; continue }
         $name
     }
     foreach ($n in $Database) {
         if ($n -notin @('ALL', 'ALL_USER') -and -not ($all.Rows | Where-Object { $_.name -eq $n })) {
-            Write-Log "Database '$n' was not found on $SqlInstance" 'ERROR'; $failed++
+            Write-RunLog "Database '$n' was not found on $SqlInstance" 'ERROR'; $failed++
         }
     }
-    if (-not $targets) { Write-Log 'No database to back up.' 'WARN' }
+    if (-not $targets) { Write-RunLog 'No database to back up.' 'WARN' }
 
     $typeTag = $BackupType.ToUpper()
     $ext = if ($BackupType -eq 'Log') { 'trn' } else { 'bak' }
@@ -188,27 +188,27 @@ try {
         try {
             # Let SQL Server create the folder (the service account is the one that writes there).
             [void](Invoke-Sql ("EXEC master.dbo.xp_create_subdir {0}" -f (Get-QuotedLiteral $dbFolder)))
-            Write-Log "$db : $verb -> $file"
+            Write-RunLog "$db : $verb -> $file"
             $sw = [Diagnostics.Stopwatch]::StartNew()
             [void](Invoke-Sql $sqlBackup $CommandTimeoutSeconds)
-            Write-Log ("$db : backup finished in {0:N0} s" -f $sw.Elapsed.TotalSeconds) 'OK'
+            Write-RunLog ("$db : backup finished in {0:N0} s" -f $sw.Elapsed.TotalSeconds) 'OK'
 
             if (-not $SkipVerify) {
                 [void](Invoke-Sql ("RESTORE VERIFYONLY FROM DISK = {0} WITH CHECKSUM" -f (Get-QuotedLiteral $file)) $CommandTimeoutSeconds)
-                Write-Log "$db : RESTORE VERIFYONLY OK" 'OK'
+                Write-RunLog "$db : RESTORE VERIFYONLY OK" 'OK'
             } else {
-                Write-Log "$db : verify skipped (-SkipVerify)" 'WARN'
+                Write-RunLog "$db : verify skipped (-SkipVerify)" 'WARN'
             }
         } catch {
             $failed++
-            Write-Log ("$db : FAILED - {0}. Retention is skipped for this database." -f $_.Exception.Message) 'ERROR'
+            Write-RunLog ("$db : FAILED - {0}. Retention is skipped for this database." -f $_.Exception.Message) 'ERROR'
             continue
         }
 
         # ---- retention: only our own file pattern, only after a verified backup ------------------
         if ($RetentionDays -le 0) { continue }
         if (-not (Test-Path -LiteralPath $dbFolder)) {
-            Write-Log "$db : retention skipped - '$dbFolder' is not reachable from this machine" 'WARN'
+            Write-RunLog "$db : retention skipped - '$dbFolder' is not reachable from this machine" 'WARN'
             continue
         }
         $cutoff = (Get-Date).AddDays(-$RetentionDays)
@@ -219,9 +219,9 @@ try {
             if ($PSCmdlet.ShouldProcess($f.FullName, 'Remove old backup')) {
                 try {
                     Remove-Item -LiteralPath $f.FullName -Force
-                    Write-Log ("$db : removed old backup {0} ({1:yyyy-MM-dd})" -f $f.Name, $f.LastWriteTime)
+                    Write-RunLog ("$db : removed old backup {0} ({1:yyyy-MM-dd})" -f $f.Name, $f.LastWriteTime)
                 } catch {
-                    Write-Log ("$db : could not remove {0}: {1}" -f $f.Name, $_.Exception.Message) 'WARN'
+                    Write-RunLog ("$db : could not remove {0}: {1}" -f $f.Name, $_.Exception.Message) 'WARN'
                 }
             }
         }
@@ -231,8 +231,8 @@ try {
 }
 
 if ($failed -gt 0) {
-    Write-Log "=== Finished with $failed failure(s). Log: $LogPath" 'ERROR'
+    Write-RunLog "=== Finished with $failed failure(s). Log: $LogPath" 'ERROR'
     exit 1
 }
-Write-Log "=== Finished OK. Log: $LogPath" 'OK'
+Write-RunLog "=== Finished OK. Log: $LogPath" 'OK'
 exit 0

@@ -32,8 +32,7 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference    = 'SilentlyContinue'
 
 $stamp   = Get-Date -Format 'yyyy-MM-dd_HHmm'
-$desktop = ''
-try { $desktop = [Environment]::GetFolderPath('Desktop') } catch { }
+$desktop = [Environment]::GetFolderPath('Desktop')
 foreach ($cand in @($OutputFolder, $desktop, $env:USERPROFILE, $env:TEMP, $PSScriptRoot, '.')) {
     if (-not [string]::IsNullOrWhiteSpace($cand) -and (Test-Path $cand)) { $desktop = $cand ; break }
 }
@@ -139,8 +138,7 @@ try {
         $found++
         $nm = $p.'{b3f8fa53-0004-438e-9003-51a46e139bfc},6'
         if (-not $nm) { $nm = $p.'{a45c254e-df1c-4efd-8020-67d146a850e0},2' }
-        $fmt = 'n/a'
-        try { $fmt = Read-EngineFormat ([byte[]]$p.'{f19f064d-082c-4e27-bc73-6882a1bb8e4c},0') } catch { }
+        try { $fmt = Read-EngineFormat ([byte[]]$p.'{f19f064d-082c-4e27-bc73-6882a1bb8e4c},0') } catch { $fmt = 'n/a' }
         $sysfx = $p.'{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5'
         W ""
         W ("  {0}" -f $nm)

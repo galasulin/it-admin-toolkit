@@ -90,3 +90,10 @@ export const CONFIG_CODES = T => ({
   'bad-key': T('מפתח VirusTotal הוא 64 תווים של ספרות ואותיות a עד f', 'A VirusTotal key is 64 characters: digits and the letters a to f'),
   'crit-above-warn': T('הסף הקריטי צריך להיות נמוך מסף האזהרה', 'The critical level must be lower than the warning level')
 });
+
+// ערך מתוצאה: משפט עם עברית מוצג מימין לשמאל, ו-"41.2 GB" או "C:" בתוכו נשארים בסדר הנכון
+export function Value({ children }) {
+  const v = String(children ?? '');
+  if (!/[\u0590-\u05FF]/.test(v)) return <bdi>{v}</bdi>;
+  return <bdi dir="rtl">{v.replace(/\d[\d.,:/]* ?[A-Za-z%]+|\b[A-Z]:/g, '\u2066$&\u2069')}</bdi>;
+}

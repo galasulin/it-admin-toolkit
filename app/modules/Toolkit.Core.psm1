@@ -337,8 +337,7 @@ function Start-TkTool {
     }
 
     Start-Job -ArgumentList $file, $isLocal, $Target, $Params, $Credential, $Root, (Join-Path $DataRoot 'config.json') -ScriptBlock {
-        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', '', Justification = 'PSCredential')]
-        param($file, $isLocal, $target, $p, $cred, $root, $configPath)
+        param($file, $isLocal, $target, $p, [pscredential]$cred, $root, $configPath)
         if ($isLocal) {
             $p['_Root'] = $root
             $p['_ConfigPath'] = $configPath
@@ -477,6 +476,14 @@ function Export-TkCsv {
     return $Path
 }
 
+function Format-TkBidi {
+    # ערך לדוח HTML: משפט עם עברית מוצג מימין לשמאל, ו-"41.2 GB" בתוכו נשאר בסדר הנכון. מחזיר טקסט מקודד.
+    param([string]$Value)
+    $e = [System.Net.WebUtility]::HtmlEncode($Value)
+    if ($Value -notmatch '[\u0590-\u05FF]') { return "<bdi>$e</bdi>" }
+    return '<bdi dir="rtl">' + ($e -creplace '(?<![&#\w])\d[\d.,:/]* ?[A-Za-z%]+|\b[A-Z]:', "$([char]0x2066)`$0$([char]0x2069)") + '</bdi>'
+}
+
 function Export-TkHtml {
     param($Table, [string]$Title, [string]$Path, [string]$Status = 'OK', [string[]]$Errors = @())
     $en = ($Table.lang -eq 'en')
@@ -516,7 +523,7 @@ tr.crit td.st{color:#a4231b;font-weight:700}tr.warn td.st{color:#8a4f00;font-wei
             for ($c = 0; $c -lt $Table.columns.Count; $c++) {
                 $v = $Table.data[$r][$c]; $tdc = ''
                 if ($c -eq $Table.statusCol) { $v = Get-TkStatusLabel $v $Table.lang; $tdc = ' class="st"' }
-                [void]$sb.Append("<td$tdc>" + (& $enc $v) + '</td>')
+                [void]$sb.Append("<td$tdc>" + (Format-TkBidi "$v") + '</td>')
             }
             [void]$sb.Append('</tr>')
         }

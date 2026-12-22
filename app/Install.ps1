@@ -48,7 +48,7 @@ try {
     $new = "$Destination.new"; $prev = "$Destination.old"
     foreach ($d in $new, $prev) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
     New-Item -ItemType Directory -Path $new -Force | Out-Null
-    foreach ($i in 'modules', 'tools', 'ui', 'web', 'catalog.json', 'config.example.json', 'VERSION', 'README.md', 'Run.cmd', 'Run-Classic.cmd', 'Run-DailyReport.ps1', 'Start-Toolkit.ps1', 'Start-Classic.ps1', 'Uninstall.ps1', 'Uninstall.cmd') {
+    foreach ($i in 'modules', 'tools', 'ui', 'web', 'catalog.json', 'config.example.json', 'VERSION', 'README.md', 'README.en.md', 'Run.cmd', 'Run-Classic.cmd', 'Run-DailyReport.ps1', 'Start-Toolkit.ps1', 'Start-Classic.ps1', 'Uninstall.ps1', 'Uninstall.cmd') {
         Copy-Item (Join-Path $Src $i) $new -Recurse -Force
     }
     Get-ChildItem $new -Recurse -File | Unblock-File

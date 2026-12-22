@@ -79,7 +79,7 @@ if ($useExcel) { Import-Module ImportExcel } elseif (-not $ForceCsv) {
 }
 
 $connected = $false
-try { $connected = [bool](Get-ConnectionInformation -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Connected' }) } catch { }
+try { $connected = [bool](Get-ConnectionInformation -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Connected' }) } catch { Write-Verbose "No open connection: $($_.Exception.Message)" }
 if (-not $connected) {
     $cp = @{ ShowBanner = $false }
     if ($AdminUpn) { $cp.UserPrincipalName = $AdminUpn }
@@ -90,7 +90,7 @@ if (-not (Test-Path $OutputFolder)) { New-Item -ItemType Directory -Path $Output
 $stamp = Get-Date -Format 'yyyyMMdd_HHmm'
 
 # ---------------------------------------------------------------- helpers
-function Get-DlMembers {
+function Get-DlMember {
     param([string]$Identity, [string]$Path, [hashtable]$Seen)
     foreach ($m in (Get-DistributionGroupMember -Identity $Identity -ResultSize Unlimited)) {
         $isGroup = $m.RecipientTypeDetails -match 'Group'
@@ -98,7 +98,7 @@ function Get-DlMembers {
             $key = [string]$m.Guid
             if ($Seen.ContainsKey($key)) { continue }   # nested loop protection
             $Seen[$key] = $true
-            Get-DlMembers -Identity $key -Path ("{0} > {1}" -f $Path, $m.DisplayName) -Seen $Seen
+            Get-DlMember -Identity $key -Path ("{0} > {1}" -f $Path, $m.DisplayName) -Seen $Seen
         } else {
             [pscustomobject]@{
                 MemberName    = $m.DisplayName
@@ -110,7 +110,7 @@ function Get-DlMembers {
     }
 }
 
-function Get-OwnerNames($ManagedBy) {
+function Get-OwnerName($ManagedBy) {
     (@($ManagedBy) | Where-Object { $_ } | ForEach-Object {
         $r = Get-Recipient -Identity $_ -ErrorAction SilentlyContinue
         if ($r) { $r.DisplayName } else { [string]$_ }
@@ -127,7 +127,7 @@ $i = 0
 foreach ($g in $dls) {
     $i++
     Write-Progress -Activity 'Distribution lists' -Status $g.DisplayName -PercentComplete ($i * 100 / [math]::Max(1, $dls.Count))
-    $list = @(Get-DlMembers -Identity ([string]$g.Guid) -Path $g.DisplayName -Seen @{ ([string]$g.Guid) = $true })
+    $list = @(Get-DlMember -Identity ([string]$g.Guid) -Path $g.DisplayName -Seen @{ ([string]$g.Guid) = $true })
     foreach ($m in $list) {
         $members.Add([pscustomobject]@{
                 Group         = $g.DisplayName
@@ -143,7 +143,7 @@ foreach ($g in $dls) {
             Address                 = [string]$g.PrimarySmtpAddress
             Type                    = [string]$g.RecipientTypeDetails
             Members                 = $list.Count
-            Owners                  = Get-OwnerNames $g.ManagedBy
+            Owners                  = Get-OwnerName $g.ManagedBy
             ExternalSendersAllowed  = -not $g.RequireSenderAuthenticationEnabled
             HiddenFromAddressList   = $g.HiddenFromAddressListsEnabled
             RestrictedSenders       = (@($g.AcceptMessagesOnlyFromSendersOrMembers) -join '; ')

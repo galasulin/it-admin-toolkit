@@ -83,10 +83,13 @@ function Backup-Key([string]$Key) {
     if (Test-Path $Key) {
         $file = Join-Path $BackupFolder (('{0}_{1}.reg' -f ($native -replace '[\\: ]', '_'), $stamp))
         & reg.exe export $native $file /y | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "The backup of $Key failed, so nothing was changed." }
     }
 }
 
-function Set-Value([string]$Key, [string]$Name, [int]$Value) {
+function Set-Value {
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    param([string]$Key, [string]$Name, [int]$Value)
     if ($Revert) {
         if ((Test-Path $Key) -and (Get-ItemProperty -Path $Key -Name $Name -ErrorAction SilentlyContinue)) {
             if ($PSCmdlet.ShouldProcess("$Key\$Name", 'Remove value')) {

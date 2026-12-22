@@ -88,8 +88,9 @@ export function SimpleConfirm({ title, text, yes, onYes, onNo }) {
 // חיפוש בשתי השפות, כל מילה בנפרד: "printer fix" ו"מדפסת תיקון" מוצאים את אותו כלי
 export function matchTool(t, q, cats) {
   const c = cats.find(x => x.id === t.category);
-  const hay = `${t.title.he} ${t.title.en} ${t.desc.he} ${t.desc.en} ${c.he} ${c.en} ${t.id}`.toLowerCase();
-  return q.trim().toLowerCase().split(/\s+/).every(w => hay.includes(w));
+  const hay = `${t.title.he} ${t.title.en} ${t.desc.he} ${t.desc.en} ${c.he} ${c.en} ${t.id}`;
+  const flat = x => x.toLowerCase().replace(/[-\u05BE]/g, '');   // Wi-Fi = WiFi
+  return flat(q).trim().split(/\s+/).every(w => flat(hay).includes(w));
 }
 
 export function Palette({ boot, onPick, onClose }) {

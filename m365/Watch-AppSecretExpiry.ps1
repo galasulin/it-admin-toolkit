@@ -85,10 +85,10 @@ $EventSource = $AppName
 # Days remaining at which we escalate.
 $Thresholds = 60, 45, 30, 21, 14, 10, 7, 5, 3, 2, 1, 0
 
-function Write-Log {
+function Write-RunLog {
     param([string] $Message, [string] $Level = 'INFO')
     $line = '{0}  [{1}]  {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message
-    try { Add-Content -Path $LogFile -Value $line -Encoding UTF8 } catch { }
+    try { Add-Content -Path $LogFile -Value $line -Encoding UTF8 } catch { Write-Warning "The log file was not written: $($_.Exception.Message)" }
     $color = switch ($Level) {
         'ALERT' { 'Red' }
         'WARN'  { 'Yellow' }
@@ -110,7 +110,7 @@ function Write-EventLogSafe {
         try {
             Write-EventLog -LogName Application -Source 'Application' -EventId 9001 -EntryType $EntryType -Message $Message
         } catch {
-            Write-Log "Could not write to the Application event log: $($_.Exception.Message)" 'WARN'
+            Write-RunLog "Could not write to the Application event log: $($_.Exception.Message)" 'WARN'
         }
     }
 }
@@ -122,12 +122,12 @@ function Show-Popup {
         $wsh = New-Object -ComObject WScript.Shell
         # 0x30 = exclamation icon, 0x1000 = keep on top. 0 = no auto-dismiss.
         $null = $wsh.Popup($Message, 0, $AppName, 0x30 -bor 0x1000)
-    } catch { }
+    } catch { Write-Verbose "No popup: $($_.Exception.Message)" }
 }
 
 function Invoke-Alert {
     param([string] $Message, [string] $Level)
-    Write-Log $Message $Level
+    Write-RunLog $Message $Level
     Write-EventLogSafe -Message $Message -EntryType $(if ($Level -eq 'ALERT') { 'Error' } else { 'Warning' })
     Show-Popup -Message $Message
 }
@@ -137,10 +137,10 @@ if ($PSCmdlet.ParameterSetName -eq 'Unregister') {
     if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
         if ($PSCmdlet.ShouldProcess($TaskName, 'Unregister scheduled task')) {
             Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-            Write-Log "Scheduled task '$TaskName' removed." 'OK'
+            Write-RunLog "Scheduled task '$TaskName' removed." 'OK'
         }
     } else {
-        Write-Log "Scheduled task '$TaskName' was not registered - nothing to do."
+        Write-RunLog "Scheduled task '$TaskName' was not registered - nothing to do."
     }
     return
 }
@@ -158,7 +158,7 @@ if ($PSBoundParameters.ContainsKey('ExpiryDate')) {
     }
     if ($PSCmdlet.ShouldProcess($DateFile, "Record expiry date $($ExpiryDate.ToString('yyyy-MM-dd'))")) {
         Set-Content -Path $DateFile -Value $ExpiryDate.ToString('yyyy-MM-dd') -Encoding UTF8
-        Write-Log "Recorded secret expiry: $($ExpiryDate.ToString('yyyy-MM-dd'))" 'OK'
+        Write-RunLog "Recorded secret expiry: $($ExpiryDate.ToString('yyyy-MM-dd'))" 'OK'
     }
 }
 
@@ -176,13 +176,13 @@ if ($Register) {
         Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
             -Description "Warns before the $AppName client secret expires." -Force | Out-Null
 
-        Write-Log "Scheduled task '$TaskName' registered - runs daily at 09:00." 'OK'
+        Write-RunLog "Scheduled task '$TaskName' registered - runs daily at 09:00." 'OK'
     }
 }
 
 # ------------------------------------------------------------------- THE CHECK
 if (-not (Test-Path $DateFile)) {
-    Write-Log "No expiry date on record. Run: .\Watch-AppSecretExpiry.ps1 -AppName '$AppName' -ExpiryDate yyyy-MM-dd -Register" 'WARN'
+    Write-RunLog "No expiry date on record. Run: .\Watch-AppSecretExpiry.ps1 -AppName '$AppName' -ExpiryDate yyyy-MM-dd -Register" 'WARN'
     return
 }
 
@@ -209,5 +209,5 @@ if ($Thresholds -contains $daysLeft) {
     exit 1
 }
 
-Write-Log "$AppName secret expires $($expiry.ToString('yyyy-MM-dd')) - $daysLeft day(s) left. Nothing to do." 'OK'
+Write-RunLog "$AppName secret expires $($expiry.ToString('yyyy-MM-dd')) - $daysLeft day(s) left. Nothing to do." 'OK'
 exit 0

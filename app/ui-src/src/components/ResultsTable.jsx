@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { statusClass, statusLabel, useLang } from '../i18n.jsx';
+import { statusClass, statusLabel, useLang, Value } from '../i18n.jsx';
 
 const num = v => { const s = String(v).replace(/,/g, '').replace(/%$/, ''); return s !== '' && !isNaN(Number(s)) ? Number(s) : null; };
 // תאריכים בפורמט dd/MM/yyyy HH:mm ממוינים לפי זמן ולא לפי אותיות
@@ -106,7 +106,7 @@ export default function ResultsTable({ result, runKey }) {
                   if (i === si) return <td key={i}>{v ? <span className="st" data-c={statusClass(v)}>{statusLabel(v, lang)}</span> : null}</td>;
                   if (secretCols.includes(i)) return <td key={i}><Secret value={v} /></td>;
                   if (TECH.test(v)) return <td key={i}><span className="cellmono">{v}</span></td>;
-                  return <td key={i}><bdi>{v}</bdi></td>;
+                  return <td key={i}><Value>{v}</Value></td>;
                 })}
               </tr>
             ))}

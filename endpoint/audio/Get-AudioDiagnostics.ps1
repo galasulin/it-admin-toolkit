@@ -53,8 +53,7 @@ $ProgressPreference    = 'SilentlyContinue'
 
 # ---------- output file ----------
 $stamp   = Get-Date -Format 'yyyy-MM-dd_HHmm'
-$desktop = ''
-try { $desktop = [Environment]::GetFolderPath('Desktop') } catch { }
+$desktop = [Environment]::GetFolderPath('Desktop')
 foreach ($cand in @($OutputFolder, $desktop, $env:USERPROFILE, $env:TEMP, $PSScriptRoot, '.')) {
     if (-not [string]::IsNullOrWhiteSpace($cand) -and (Test-Path $cand)) { $desktop = $cand ; break }
 }
@@ -77,7 +76,7 @@ function Section {
 function Sub { param([string]$T) ; W '' ; W ("--- $T ---") }
 
 # Runs a block in isolation: one failing check does not stop the others
-function Try-Do {
+function Invoke-Check {
     param([scriptblock]$Body, [string]$Label = '')
     try { & $Body } catch { W ("  [ERROR $Label] {0}" -f $_.Exception.Message) }
 }
@@ -98,11 +97,8 @@ function Out-Block {
     if (-not $printed) { W '  (none)' }
 }
 
-$isAdmin = $false
-try {
-    $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()
-               ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-} catch { }
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()
+           ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 W "AUDIO DIAGNOSTICS REPORT"
 W ("Generated : {0}" -f (Get-Date))
@@ -114,7 +110,7 @@ if (-not $isAdmin) { W "!! WARNING: not running as Administrator - some sections
 # =====================================================================
 Section '1. SYSTEM'
 # =====================================================================
-Try-Do -Label 'system' -Body {
+Invoke-Check -Label 'system' -Body {
     $os  = Get-CimInstance Win32_OperatingSystem
     $cs  = Get-CimInstance Win32_ComputerSystem
     $bio = Get-CimInstance Win32_BIOS
@@ -149,8 +145,7 @@ function Get-AudioEndpointInfo {
     $result = @()
     foreach ($ep in (Get-ChildItem $root -ErrorAction SilentlyContinue)) {
         $propPath = Join-Path $ep.PSPath 'Properties'
-        $p = $null
-        try { $p = Get-ItemProperty -Path $propPath -ErrorAction Stop } catch { }
+        $p = Get-ItemProperty -Path $propPath -ErrorAction SilentlyContinue   # some endpoints are readable only by SYSTEM
 
         $name = $null ; $desc = $null
         if ($p) {
@@ -202,7 +197,7 @@ function Get-AudioEndpointInfo {
     return $result
 }
 
-Try-Do -Label 'render-endpoints' -Body {
+Invoke-Check -Label 'render-endpoints' -Body {
     Sub 'Playback devices (Render)'
     $render = Get-AudioEndpointInfo -Flow 'Render'
     if (@($render).Count -eq 0) { W '  (no endpoints found in registry)' }
@@ -216,7 +211,7 @@ Try-Do -Label 'render-endpoints' -Body {
     }
 }
 
-Try-Do -Label 'apo-chain' -Body {
+Invoke-Check -Label 'apo-chain' -Body {
     Sub 'FxProperties - APO effect chain per ACTIVE playback endpoint'
     $rootR = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render'
     foreach ($ep in (Get-ChildItem $rootR -ErrorAction SilentlyContinue)) {
@@ -242,7 +237,7 @@ Try-Do -Label 'apo-chain' -Body {
     }
 }
 
-Try-Do -Label 'capture-endpoints' -Body {
+Invoke-Check -Label 'capture-endpoints' -Body {
     Sub 'Recording devices (Capture) - short list'
     Out-Block ((Get-AudioEndpointInfo -Flow 'Capture') | Select-Object State, Name, Format) 'Table'
 }
@@ -250,7 +245,7 @@ Try-Do -Label 'capture-endpoints' -Body {
 # =====================================================================
 Section '3. AUDIO DRIVERS'
 # =====================================================================
-Try-Do -Label 'pnp-media' -Body {
+Invoke-Check -Label 'pnp-media' -Body {
     Sub 'PnP devices in MEDIA / AudioEndpoint / SoftwareDevice classes'
     Out-Block (Get-PnpDevice -ErrorAction SilentlyContinue |
         Where-Object { $_.Class -in @('MEDIA','AudioEndpoint','AudioProcessingObject','SoftwareDevice','SWD') } |
@@ -258,7 +253,7 @@ Try-Do -Label 'pnp-media' -Body {
         Sort-Object Class, FriendlyName) 'Table'
 }
 
-Try-Do -Label 'signed-drivers' -Body {
+Invoke-Check -Label 'signed-drivers' -Body {
     Sub 'Signed drivers - MEDIA class (version + date = the key evidence)'
     Out-Block (Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
         Where-Object { $_.DeviceClass -eq 'MEDIA' } |
@@ -266,7 +261,7 @@ Try-Do -Label 'signed-drivers' -Body {
         Sort-Object DeviceName) 'Table'
 }
 
-Try-Do -Label 'problem-devices' -Body {
+Invoke-Check -Label 'problem-devices' -Body {
     Sub 'Any PnP device in a PROBLEM state (whole machine)'
     Out-Block (Get-PnpDevice -ErrorAction SilentlyContinue |
         Where-Object { $_.Status -eq 'Error' -or $_.Status -eq 'Degraded' -or $_.ConfigManagerErrorCode -gt 0 } |
@@ -281,7 +276,7 @@ $audioKeywords = @('nahimic','sonic studio','dts','dolby','waves','maxxaudio','r
                    'steelseries','sonar','razer','synapse','logitech g hub','corsair icue','equalizer apo',
                    'fxsound','boom 3d','asio','audio router','soundwire','elgato','streamlabs','obs')
 
-Try-Do -Label 'installed-apps' -Body {
+Invoke-Check -Label 'installed-apps' -Body {
     Sub 'Installed programs matching audio keywords'
     $paths = @(
         'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
@@ -300,14 +295,14 @@ Try-Do -Label 'installed-apps' -Body {
     if ($hits) { Out-Block $hits 'Table' } else { W '  (none found - good)' }
 }
 
-Try-Do -Label 'appx' -Body {
+Invoke-Check -Label 'appx' -Body {
     Sub 'Appx / Store apps for audio & spatial sound'
     Out-Block (Get-AppxPackage -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match 'Dolby|DTS|Sonic|Audio|Realtek|Nahimic|Waves' } |
         Select-Object Name, Version) 'Table'
 }
 
-Try-Do -Label 'audio-services' -Body {
+Invoke-Check -Label 'audio-services' -Body {
     Sub 'Services matching audio keywords'
     Out-Block (Get-CimInstance Win32_Service -ErrorAction SilentlyContinue |
         Where-Object {
@@ -316,7 +311,7 @@ Try-Do -Label 'audio-services' -Body {
         } | Select-Object Name, DisplayName, State, StartMode) 'Table'
 }
 
-Try-Do -Label 'startup-items' -Body {
+Invoke-Check -Label 'startup-items' -Body {
     Sub 'Startup items (something loading at boot can be the trigger)'
     Out-Block (Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue |
         Select-Object Name, Command, Location) 'Table'
@@ -325,12 +320,12 @@ Try-Do -Label 'startup-items' -Body {
 # =====================================================================
 Section '5. AUDIO SERVICES & PROCESSES'
 # =====================================================================
-Try-Do -Label 'core-services' -Body {
+Invoke-Check -Label 'core-services' -Body {
     Out-Block (Get-Service -Name 'Audio*', 'RpcSs' -ErrorAction SilentlyContinue |
         Select-Object Name, Status, StartType, DisplayName) 'Table'
 }
 
-Try-Do -Label 'audiodg' -Body {
+Invoke-Check -Label 'audiodg' -Body {
     Sub 'audiodg.exe (audio engine) - state right now'
     $adg = Get-Process audiodg -ErrorAction SilentlyContinue
     if ($adg) {
@@ -341,7 +336,7 @@ Try-Do -Label 'audiodg' -Body {
     } else { W '  audiodg not running (nothing is playing right now)' }
 }
 
-Try-Do -Label 'top-cpu' -Body {
+Invoke-Check -Label 'top-cpu' -Body {
     Sub 'Top 12 processes by accumulated CPU time'
     Out-Block (Get-Process | Sort-Object CPU -Descending | Select-Object -First 12 `
         Name, Id, @{n='CPU_sec';e={[math]::Round($_.CPU,1)}}, @{n='WS_MB';e={[math]::Round($_.WorkingSet64/1MB)}}) 'Table'
@@ -351,7 +346,7 @@ Try-Do -Label 'top-cpu' -Body {
 Section '6. POWER SETTINGS (a top cause of random stutter on Win11)'
 # =====================================================================
 $activeSchemeGuid = 'SCHEME_CURRENT'
-Try-Do -Label 'active-scheme' -Body {
+Invoke-Check -Label 'active-scheme' -Body {
     Sub 'Active power scheme'
     $scheme = (powercfg /getactivescheme) 2>&1 | Out-String
     W ("  " + $scheme.Trim())
@@ -359,7 +354,7 @@ Try-Do -Label 'active-scheme' -Body {
     if ($m.Success) { $script:activeSchemeGuid = $m.Groups[1].Value }
 }
 
-Try-Do -Label 'power-values' -Body {
+Invoke-Check -Label 'power-values' -Body {
     Sub 'Relevant power settings (AC / DC current values)'
     $checks = @(
         @{ Name='Processor min state';    Sub='54533251-82be-4824-96c1-47b60b740d00'; Set='893dee8e-2bef-41e0-89c6-b55d0929964c' },
@@ -386,7 +381,7 @@ Try-Do -Label 'power-values' -Body {
     }
 }
 
-Try-Do -Label 'device-power' -Body {
+Invoke-Check -Label 'device-power' -Body {
     Sub 'Devices with "allow the computer to turn off this device" ENABLED (first 40)'
     Out-Block (Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceEnable -ErrorAction SilentlyContinue |
         Where-Object { $_.Enable -eq $true } |
@@ -396,13 +391,13 @@ Try-Do -Label 'device-power' -Body {
 # =====================================================================
 Section '7. NETWORK / GPU / STORAGE (top DPC-latency offenders)'
 # =====================================================================
-Try-Do -Label 'nics' -Body {
+Invoke-Check -Label 'nics' -Body {
     Sub 'Network adapters + driver versions'
     Out-Block (Get-NetAdapter -ErrorAction SilentlyContinue |
         Select-Object Name, InterfaceDescription, Status, LinkSpeed, DriverVersion, DriverDate, DriverProvider) 'Table'
 }
 
-Try-Do -Label 'nic-power' -Body {
+Invoke-Check -Label 'nic-power' -Body {
     Sub 'NIC power saving (this alone can cause periodic audio drops)'
     foreach ($nic in (Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })) {
         $pm = Get-NetAdapterPowerManagement -Name $nic.Name -ErrorAction SilentlyContinue
@@ -413,13 +408,13 @@ Try-Do -Label 'nic-power' -Body {
     }
 }
 
-Try-Do -Label 'gpu' -Body {
+Invoke-Check -Label 'gpu' -Body {
     Sub 'Display adapters + driver versions'
     Out-Block (Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue |
         Select-Object Name, DriverVersion, DriverDate, VideoProcessor, CurrentHorizontalResolution, CurrentRefreshRate) 'Table'
 }
 
-Try-Do -Label 'disks' -Body {
+Invoke-Check -Label 'disks' -Body {
     Sub 'Physical disks health'
     Out-Block (Get-PhysicalDisk -ErrorAction SilentlyContinue |
         Select-Object FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus, `
@@ -435,7 +430,7 @@ Try-Do -Label 'disks' -Body {
     }
 }
 
-Try-Do -Label 'freespace' -Body {
+Invoke-Check -Label 'freespace' -Body {
     Sub 'Free space on fixed drives'
     Out-Block (Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" -ErrorAction SilentlyContinue |
         Select-Object DeviceID, @{n='Size_GB';e={[math]::Round($_.Size/1GB)}}, `
@@ -472,7 +467,7 @@ function Get-LocalizedCounterPath {
     } catch { return $EnglishPath }
 }
 
-Try-Do -Label 'counters' -Body {
+Invoke-Check -Label 'counters' -Body {
     $wanted = @('\Processor(_Total)\% DPC Time',
                 '\Processor(_Total)\% Interrupt Time',
                 '\Processor(_Total)\% Processor Time',
@@ -506,7 +501,7 @@ Section "9. EVENT LOGS (last $EventDays days)"
 # =====================================================================
 $since = (Get-Date).AddDays(-$EventDays)
 
-function Show-Events {
+function Show-Event {
     param([string]$Title, [hashtable]$Filter, [int]$Max = 25)
     Sub $Title
     try {
@@ -522,14 +517,14 @@ function Show-Events {
     } catch { W '  (none / not available)' }
 }
 
-Show-Events 'System log - Errors & Critical'   @{LogName='System'; Level=1,2; StartTime=$since} 40
-Show-Events 'Kernel-Power'                     @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power'; StartTime=$since} 15
-Show-Events 'WHEA hardware errors'             @{LogName='System'; ProviderName='Microsoft-Windows-WHEA-Logger'; StartTime=$since} 15
-Show-Events 'Disk / storage'                   @{LogName='System'; ProviderName='disk','storahci','stornvme','volmgr','Ntfs'; StartTime=$since} 25
-Show-Events 'Display driver reset (TDR)'       @{LogName='System'; Id=4101,4103,14; StartTime=$since} 15
-Show-Events 'Application errors / hangs'       @{LogName='Application'; Level=1,2; StartTime=$since} 30
+Show-Event 'System log - Errors & Critical'   @{LogName='System'; Level=1,2; StartTime=$since} 40
+Show-Event 'Kernel-Power'                     @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power'; StartTime=$since} 15
+Show-Event 'WHEA hardware errors'             @{LogName='System'; ProviderName='Microsoft-Windows-WHEA-Logger'; StartTime=$since} 15
+Show-Event 'Disk / storage'                   @{LogName='System'; ProviderName='disk','storahci','stornvme','volmgr','Ntfs'; StartTime=$since} 25
+Show-Event 'Display driver reset (TDR)'       @{LogName='System'; Id=4101,4103,14; StartTime=$since} 15
+Show-Event 'Application errors / hangs'       @{LogName='Application'; Level=1,2; StartTime=$since} 30
 
-Try-Do -Label 'hotfix' -Body {
+Invoke-Check -Label 'hotfix' -Body {
     Sub 'Windows Update history (last 60 days) - correlate with when it started'
     Out-Block (Get-HotFix -ErrorAction SilentlyContinue |
         Where-Object { $_.InstalledOn -and $_.InstalledOn -gt (Get-Date).AddDays(-60) } |
@@ -537,7 +532,7 @@ Try-Do -Label 'hotfix' -Body {
         Sort-Object InstalledOn -Descending) 'Table'
 }
 
-Try-Do -Label 'reliability' -Body {
+Invoke-Check -Label 'reliability' -Body {
     Sub 'Reliability records (recent instability)'
     Out-Block (Get-CimInstance Win32_ReliabilityRecords -ErrorAction SilentlyContinue |
         Where-Object { $_.TimeGenerated -gt $since } |
@@ -548,7 +543,7 @@ Try-Do -Label 'reliability' -Body {
 # =====================================================================
 Section '10. MISC'
 # =====================================================================
-Try-Do -Label 'mmcss' -Body {
+Invoke-Check -Label 'mmcss' -Body {
     Sub 'MMCSS - multimedia scheduling (audio thread priority)'
     $mm = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
     if (Test-Path $mm) {
@@ -560,19 +555,19 @@ Try-Do -Label 'mmcss' -Body {
     }
 }
 
-Try-Do -Label 'fast-startup' -Body {
+Invoke-Check -Label 'fast-startup' -Body {
     Sub 'Fast Startup (keeps stale driver state between boots)'
     $hb = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name HiberbootEnabled -ErrorAction SilentlyContinue).HiberbootEnabled
     W ("  HiberbootEnabled = {0}   (1 = Fast Startup ON)" -f $hb)
 }
 
-Try-Do -Label 'vbs' -Body {
+Invoke-Check -Label 'vbs' -Body {
     Sub 'Memory integrity / VBS (adds latency on some machines)'
     Out-Block (Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction SilentlyContinue |
         Select-Object VirtualizationBasedSecurityStatus, SecurityServicesRunning, SecurityServicesConfigured) 'List'
 }
 
-Try-Do -Label 'browsers' -Body {
+Invoke-Check -Label 'browsers' -Body {
     Sub 'Browsers installed'
     foreach ($b in @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
                      "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
