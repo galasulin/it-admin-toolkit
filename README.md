@@ -328,12 +328,17 @@ Actively used and maintained. Issues and pull requests are welcome.
 ├── .github/workflows/ci.yml   # analysis, tests, UI build, install
 ├── CHANGELOG.md / SECURITY.md
 ├── LICENSE                    # MIT
+├── THIRD-PARTY-NOTICES.txt    # licences of the bundled UI libraries and fonts
 └── README.md / README.he.md
 ```
 
 ## Privacy & scope
 
 Everything environment-specific was removed before publishing: server and computer names, domains, user names, mailboxes, shares, IP addresses, tenant and app IDs, and credentials are now parameters or neutral placeholders (`contoso.local`, `<SQL_SERVER>`, `\\<FILE_SERVER>\<SHARE>`). No real organization data, logs or exports are included, and `.gitignore` keeps script output (`logs/`, `exports/`, CSV/XLSX) and `config.json` out of the repository. Screenshots use demo data.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The bundled UI libraries and fonts keep their own licences, listed in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
 
 ---
 

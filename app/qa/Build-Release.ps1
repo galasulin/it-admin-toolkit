@@ -16,7 +16,7 @@ try {
             '^app/(ui-src|tests|qa)/|/\.gitignore$' { $null; break }
             '^app/(.+)$' { $Matches[1]; break }
             '^(ad|endpoint|m365|network|outlook|sql|windows-update)/' { "scripts/$f"; break }
-            '^(LICENSE|CHANGELOG\.md|SECURITY\.md)$' { $f; break }
+            '^(LICENSE|THIRD-PARTY-NOTICES\.txt|CHANGELOG\.md|SECURITY\.md)$' { $f; break }
             default { $null }
         }
         if (-not $to) { continue }

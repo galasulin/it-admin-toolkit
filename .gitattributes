@@ -1,3 +1,4 @@
 # cmd.exe needs CRLF; the built UI must stay byte-for-byte as Vite wrote it
 *.cmd text eol=crlf
 app/web/** -text
+THIRD-PARTY-NOTICES.txt -text

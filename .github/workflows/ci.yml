@@ -49,9 +49,9 @@ jobs:
         working-directory: app/ui-src
       - name: The committed build matches the source
         run: |
-          git add -A app/web
-          git diff --cached --stat --exit-code app/web
-          if ($LASTEXITCODE) { throw 'app/web is not the build of app/ui-src. Run npm run build and commit the result.' }
+          git add -A app/web THIRD-PARTY-NOTICES.txt
+          git diff --cached --stat --exit-code app/web THIRD-PARTY-NOTICES.txt
+          if ($LASTEXITCODE) { throw 'app/web or THIRD-PARTY-NOTICES.txt is not the build of app/ui-src. Run npm run build and commit the result.' }
 
   install:
     name: Install, run and uninstall (elevated)

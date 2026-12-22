@@ -19,6 +19,12 @@ Describe 'Install and uninstall' {
         foreach ($f in 'ui-src', 'tests', 'qa') { Join-Path $Dest $f | Should -Not -Exist }
         Join-Path $Data 'reports' | Should -Exist
     }
+    It 'installs the licences, and the interface keeps the notice that must stay with it' {
+        Join-Path $Dest 'LICENSE' | Should -Exist
+        $n = Get-Content (Join-Path $Dest 'THIRD-PARTY-NOTICES.txt') -Raw -Encoding UTF8
+        foreach ($p in 'react ', 'react-dom ', 'gsap ', 'lenis ', 'motion-dom ', 'framer-motion ', '@fontsource/ibm-plex-mono ', 'React Bits') { $n | Should -Match "(?m)^$([regex]::Escape($p))" }
+        Get-Content (Get-ChildItem (Join-Path $Dest 'web\assets\*.js')).FullName -Raw -Encoding UTF8 | Should -Match 'https://gsap\.com/standard-license'
+    }
     It 'points the installed copy at the data folder' {
         Import-Module (Join-Path $Dest 'modules\Toolkit.Core.psm1') -Force
         Get-TkDataRoot $Dest | Should -Be $Data

@@ -6,6 +6,7 @@ exports/
 *.xlsx
 *.txt
 !LICENSE
+!/THIRD-PARTY-NOTICES.txt
 *.wfw
 *.reg
 *.bak

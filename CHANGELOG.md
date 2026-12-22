@@ -22,6 +22,7 @@ First packaged release: a ZIP with an installer, a SHA-256 file and instructions
 - "System check" screen: what is missing on this computer and how to fix it.
 - Favourites, run history with "Run again", and a Windows notification when a long tool finishes in the background.
 - A "Partial" result, in the screen, the log and the report, when only some of the work succeeded.
+- `THIRD-PARTY-NOTICES.txt`: the licences of the libraries and fonts inside the interface, in the ZIP and in the installed copy. The UI build writes it.
 - Automated tests (Pester), PSScriptAnalyzer and a UI build on GitHub Actions, including a real install and uninstall.
 
 ### Changed

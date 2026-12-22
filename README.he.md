@@ -340,6 +340,7 @@ PowerShell 5.1 · Windows 10 / 11 / Server · SQL Server ‏(T-SQL, System.Data.
 ├── .github/workflows/ci.yml   # analysis, tests, UI build, install
 ├── CHANGELOG.md / SECURITY.md
 ├── LICENSE                    # MIT
+├── THIRD-PARTY-NOTICES.txt    # licences of the bundled UI libraries and fonts
 └── README.md / README.he.md
 ```
 
@@ -348,6 +349,10 @@ PowerShell 5.1 · Windows 10 / 11 / Server · SQL Server ‏(T-SQL, System.Data.
 ## פרטיות והיקף
 
 כל מה שקשור לסביבה מסוימת הוסר לפני הפרסום: שמות שרתים ומחשבים, דומיינים, שמות משתמשים, תיבות דואר, תיקיות משותפות, כתובות IP, מזהי tenant ואפליקציות, והרשאות גישה. כולם הפכו לפרמטרים או למצייני מקום ניטרליים (‎`contoso.local`‎, ‏‎`<SQL_SERVER>`‎, ‏‎`\\<FILE_SERVER>\<SHARE>`‎). לא נכללים נתוני ארגון אמיתיים, לוגים או קובצי ייצוא, וה-‎`.gitignore`‎ משאיר את פלט הסקריפטים (`logs/`, ‏`exports/`, ‏CSV/XLSX) ואת `config.json` מחוץ לריפו. הצילומים מנתוני דמו.
+
+## רישיון
+
+‏MIT, בקובץ [`LICENSE`](LICENSE). הספריות והגופנים שבתוך הממשק נשארים ברישיון שלהם, והוא מופיע ב-[`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
 
 </div>
 

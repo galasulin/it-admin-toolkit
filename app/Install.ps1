@@ -51,6 +51,12 @@ try {
     foreach ($i in 'modules', 'tools', 'ui', 'web', 'catalog.json', 'config.example.json', 'VERSION', 'README.md', 'README.en.md', 'Run.cmd', 'Run-Classic.cmd', 'Run-DailyReport.ps1', 'Start-Toolkit.ps1', 'Start-Classic.ps1', 'Uninstall.ps1', 'Uninstall.cmd') {
         Copy-Item (Join-Path $Src $i) $new -Recurse -Force
     }
+    # ב-ZIP הרישיונות ליד המתקין; בריפו הם תיקייה אחת למעלה
+    foreach ($i in 'LICENSE', 'THIRD-PARTY-NOTICES.txt') {
+        $from = @((Join-Path $Src $i), (Join-Path (Split-Path $Src) $i)) | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $from) { throw "Missing file: $i" }
+        Copy-Item $from $new
+    }
     Get-ChildItem $new -Recurse -File | Unblock-File
     [IO.File]::WriteAllText((Join-Path $new 'installed.json'), (ConvertTo-Json @{ product = 'IT-Toolkit'; version = $version; installedAt = (Get-Date).ToString('s'); dataRoot = $DataPath; userSid = $ForUserSid }), (New-Object Text.UTF8Encoding $false))
 
