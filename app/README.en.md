@@ -6,11 +6,11 @@ One window with 67 tools for daily IT work: workstation checks and fixes, new co
 
 ## Install
 
-1. Download `IT-Toolkit-1.0.0.zip` and extract it.
+1. Download `IT-Toolkit-1.0.1.zip` and extract it.
 2. Double-click `Install.cmd` and approve the administrator prompt.
 3. Open **IT Toolkit** from the Start menu. The first time, a three-step setup asks for your organisation, servers and backups.
 
-**Check the download:** `Get-FileHash .\IT-Toolkit-1.0.0.zip` must return the value in `IT-Toolkit-1.0.0.zip.sha256`.
+**Check the download:** `Get-FileHash .\IT-Toolkit-1.0.1.zip` must return the value in `IT-Toolkit-1.0.1.zip.sha256`.
 
 | What | Where |
 |---|---|

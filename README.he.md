@@ -14,7 +14,7 @@
 <img src="https://img.shields.io/badge/Microsoft%20365-Exchange%20Online-D83B01?style=for-the-badge&logo=microsoft&logoColor=white" alt="Microsoft 365"/>
 
 <a href="https://github.com/galasulin/it-admin-toolkit/actions/workflows/ci.yml"><img src="https://github.com/galasulin/it-admin-toolkit/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
-<img src="https://img.shields.io/badge/version-1.0.0-2457D6?style=flat" alt="version 1.0.0"/>
+<img src="https://img.shields.io/badge/version-1.0.1-2457D6?style=flat" alt="version 1.0.1"/>
 <img src="https://img.shields.io/badge/scripts-27-555555?style=flat" alt="27 scripts"/>
 <img src="https://img.shields.io/badge/app%20tools-67-2457D6?style=flat" alt="67 app tools"/>
 <img src="https://img.shields.io/badge/safe%20by%20default-WhatIf%20%2F%20dry--run-2E7D32?style=flat" alt="safe by default"/>
@@ -222,7 +222,7 @@ sequenceDiagram
 | סביבת ריצה | Windows PowerShell 5.1 · ‏Windows 10 / 11 / Server · ‏Edge במצב אפליקציה |
 | קידוד | UTF-8 עם BOM (חובה לעברית ב-Windows PowerShell 5.1) |
 | מודולים אופציונליים | `ExchangeOnlineManagement`, ‏`Microsoft.Graph.Authentication`, ‏`ImportExcel`, ‏`ActiveDirectory` ‏(RSAT) |
-| בדיקות | 455 בדיקות Pester (ליבה, שרת, קטלוג, התקנה) · ‏PSScriptAnalyzer עם [חריגים מתועדים](PSScriptAnalyzerSettings.psd1) · בדיקת בניית הממשק · התקנה והסרה אמיתיות. הכול ב-GitHub Actions, על Windows |
+| בדיקות | 491 בדיקות Pester (ליבה, שרת, קטלוג, התקנה, כלי שינוי) · ‏PSScriptAnalyzer עם [חריגים מתועדים](PSScriptAnalyzerSettings.psd1) · בדיקת בניית הממשק · התקנה והסרה אמיתיות. הכול ב-GitHub Actions, על Windows |
 | QA | `qa/QA.ps1` מריץ את כלי הקריאה על המחשב המקומי ושומר ל-`qa/qa-results.json`; לעולם לא מריץ כלי שמשנה משהו |
 | דף התיעוד | `docs/index.html` נבנה על ידי `docs/build_page.py` מתוך `catalog.json` ומה-`.SYNOPSIS` של הסקריפטים |
 
@@ -245,7 +245,7 @@ sequenceDiagram
 
 **התקנה (מומלץ)**
 
-1. מורידים את `IT-Toolkit-1.0.0.zip` מ-[Releases](https://github.com/galasulin/it-admin-toolkit/releases) ומחלצים. כדי לבדוק את הקובץ, משווים את `Get-FileHash .\IT-Toolkit-1.0.0.zip` ל-`IT-Toolkit-1.0.0.zip.sha256`.
+1. מורידים את `IT-Toolkit-1.0.1.zip` מ-[Releases](https://github.com/galasulin/it-admin-toolkit/releases) ומחלצים. כדי לבדוק את הקובץ, משווים את `Get-FileHash .\IT-Toolkit-1.0.1.zip` ל-`IT-Toolkit-1.0.1.zip.sha256`.
 2. לחיצה כפולה על `Install.cmd` ואישור UAC. התוכנה נכנסת ל-`C:\Program Files\IT-Toolkit`, וההגדרות, הלוגים והדוחות ל-`C:\ProgramData\IT-Toolkit`.
 3. פותחים את **IT Toolkit** מתפריט התחל. בפעם הראשונה נפתחת הגדרה בשלושה שלבים: ארגון, שרתים וגיבויים.
 
@@ -333,7 +333,7 @@ PowerShell 5.1 · Windows 10 / 11 / Server · SQL Server ‏(T-SQL, System.Data.
 │   ├── web/                   # built UI (what actually runs)
 │   ├── ui-src/                # React source (Vite)
 │   ├── ui/MainWindow.xaml
-│   ├── tests/                 # Pester: core, server, catalog, install
+│   ├── tests/                 # Pester: core, server, catalog, install, change tools
 │   └── qa/                    # analysis, read-only QA, release ZIP, install test
 ├── sql/  m365/  windows-update/  outlook/  network/  endpoint/  ad/   # 27 scripts
 ├── docs/                      # GitHub Pages: index.html, build_page.py, screenshots/
