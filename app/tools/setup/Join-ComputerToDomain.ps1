@@ -7,6 +7,7 @@ $cs = Get-CimInstance Win32_ComputerSystem
 function Emit($n, $s, $d) { [pscustomobject]@{ (T 'שלב' 'Step') = $n; Status = $s; (T 'פרטים' 'Details') = "$d" } }
 if ($new -and $new.Length -gt 15) { throw (T 'שם מחשב מוגבל ל-15 תווים' 'A computer name is limited to 15 characters') }
 if ($new -and $new -notmatch '^[A-Z0-9\-]+$') { throw (T 'שם מחשב: רק אותיות באנגלית, ספרות ומקף' 'Computer name: only English letters, digits and hyphens') }
+if ($dom -and $cs.PartOfDomain -and $dom -ne $cs.Domain -and $cs.Domain -notlike "$dom.*") { throw (T "המחשב כבר בדומיין $($cs.Domain). כדי לעבור ל-$dom צריך קודם להוציא אותו מהדומיין. לא בוצע שינוי." "The computer is already in the domain $($cs.Domain). To move it to $dom, remove it from that domain first. Nothing was changed.") }
 $args2 = @{ Force = $true; ErrorAction = 'Stop' }
 if ($dom -and -not $cs.PartOfDomain) {
     if (-not $cred) { throw (T 'חסר משתמש לצירוף לדומיין' 'A user for joining the domain is missing') }

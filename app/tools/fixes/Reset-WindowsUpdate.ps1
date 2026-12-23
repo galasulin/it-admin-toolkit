@@ -1,6 +1,6 @@
 ﻿param([hashtable]$P = @{})
 function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
-$stamp = Get-Date -Format 'yyyyMMdd-HHmm'
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $svcs = 'wuauserv', 'bits', 'cryptsvc', 'msiserver'
 function Emit($n, $st, $d) { [pscustomobject]@{ (T 'שלב' 'Step') = $n; Status = $st; (T 'פרטים' 'Details') = "$d" } }
 foreach ($s in $svcs) {

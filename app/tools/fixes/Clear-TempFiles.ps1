@@ -12,11 +12,17 @@ foreach ($u in Get-ChildItem 'C:\Users' -Directory -ErrorAction SilentlyContinue
 }
 $before = (Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'").FreeSpace
 $total = 0; $count = 0; $failed = 0
+# משתמש יכול להחליף תיקייה זמנית שלו בקישור לתיקייה אחרת, והכלי רץ כמנהל. לכן לא נכנסים לשום קישור בדרך.
+function Test-Link([string]$path) {
+    for ($i = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue; $i; $i = $i.Parent) { if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $true } }
+    return $false
+}
 foreach ($d in $dirs) {
-    if (-not (Test-Path $d)) { continue }
+    if (-not (Test-Path -LiteralPath $d)) { continue }
+    if (Test-Link $d) { [pscustomobject]@{ (T 'תיקייה' 'Folder') = $d; (T 'קבצים שנמחקו' 'Files deleted') = 0; (T 'פונה MB' 'Freed MB') = 0; Status = 'skipped'; (T 'פרטים' 'Details') = (T 'התיקייה היא קישור למקום אחר, ולכן לא נוקתה.' 'The folder is a link to another place, so it was not cleaned.') }; continue }
     $sz = 0; $n = 0
-    foreach ($f in Get-ChildItem $d -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $cut }) {
-        try { $len = $f.Length; Remove-Item $f.FullName -Force -ErrorAction Stop; $sz += $len; $n++ } catch { $failed++ }
+    foreach ($f in Get-ChildItem -LiteralPath $d -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $cut }) {
+        try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $sz += $len; $n++ } catch { $failed++ }
     }
     if ($n -gt 0) { [pscustomobject]@{ (T 'תיקייה' 'Folder') = $d; (T 'קבצים שנמחקו' 'Files deleted') = $n; (T 'פונה MB' 'Freed MB') = [math]::Round($sz / 1MB, 1); Status = 'done' } }
     $total += $sz; $count += $n

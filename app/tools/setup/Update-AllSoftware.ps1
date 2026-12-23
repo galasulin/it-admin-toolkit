@@ -12,7 +12,9 @@ $common = '--silent', '--accept-package-agreements', '--accept-source-agreements
 if ($only.Count -gt 0) {
     foreach ($id in $only) {
         $o = & $wg upgrade --id $id --exact @common 2>&1 | Out-String
-        [pscustomobject]@{ (T 'תוכנה' 'Application') = $id; Status = $(if ($LASTEXITCODE -eq 0) { 'done' } else { 'failed' }); (T 'פרטים' 'Details') = (($o -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -Last 1) }
+        # 0x8A15002B: אין גרסה חדשה יותר. זה מצב תקין, לא כישלון
+        $st = switch ($LASTEXITCODE) { 0 { 'done' } -1978335189 { 'ok' } default { 'failed' } }
+        [pscustomobject]@{ (T 'תוכנה' 'Application') = $id; Status = $st; (T 'פרטים' 'Details') = (($o -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -Last 1) }
     }
 } else {
     $o = & $wg upgrade --all @common 2>&1 | Out-String

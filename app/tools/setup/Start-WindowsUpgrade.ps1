@@ -3,6 +3,7 @@ function T($he, $en) { if ($P.Lang -eq 'en') { $en } else { $he } }
 # מוריד את כלי השדרוג הרשמי של Microsoft, מוודא חתימה דיגיטלית, ומריץ אותו כמשימה מתוזמנת של SYSTEM
 # (כדי שלא ייעצר כשהחיבור מרחוק נסגר). השדרוג שומר קבצים ותוכנות. המחשב יאותחל בסוף, בדרך כלל אחרי 1-2 שעות.
 $target = "$($P.Target)".Trim()
+if ($target -notin '10', '11') { throw (T 'צריך לבחור גרסה: 10 או 11. השדרוג לא התחיל.' 'Choose a version: 10 or 11. The upgrade was not started.') }
 # תיקייה חדשה בכל הרצה, עם הרשאות למנהלים ול-SYSTEM בלבד, כדי שאף משתמש לא יוכל להחליף את הקובץ אחרי בדיקת החתימה
 $dir = Join-Path $env:SystemRoot ('Temp\IT-Toolkit-upgrade-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null

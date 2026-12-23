@@ -11,9 +11,11 @@ $m2 = [int]((Get-Date) - $t).TotalMinutes
 $cbs = "$env:SystemRoot\Logs\CBS\CBS.log"
 $summary = ''; $cannot = $false
 try {
-    $tail = Get-Content $cbs -Tail 4000 -ErrorAction Stop | Where-Object { $_ -match '\[SR\]' }
-    if ($tail -match 'Repairing corrupted file|Repaired file') { $summary = (T 'נמצאו ותוקנו קבצים פגומים' 'Damaged files were found and repaired') }
-    elseif ($tail -match 'Cannot repair') { $cannot = $true; $summary = (T 'נמצאו קבצים שלא ניתן לתקן' 'Some files could not be repaired') }
+    # רק שורות מההרצה הזאת: היומן מכיל גם תיקונים מהרצות קודמות
+    $from = $t.ToString('yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)
+    $tail = @(Get-Content $cbs -Tail 20000 -ErrorAction Stop | Where-Object { $_ -match '\[SR\]' -and $_.Length -gt 19 -and [string]::CompareOrdinal($_.Substring(0, 19), $from) -ge 0 })
+    if ($tail -match 'Cannot repair') { $cannot = $true; $summary = (T 'נמצאו קבצים שלא ניתן לתקן' 'Some files could not be repaired') }
+    elseif ($tail -match 'Repairing (corrupted )?file|Repaired file') { $summary = (T 'נמצאו ותוקנו קבצים פגומים' 'Damaged files were found and repaired') }
     else { $summary = (T 'לא נמצאו בעיות' 'No problems found') }
 } catch { $summary = (T "לא ניתן לקרוא את CBS.log: $($_.Exception.Message)" "CBS.log could not be read: $($_.Exception.Message)") }
 $st = 'done'; if ($p2.ExitCode -ne 0) { $st = 'warn' }
